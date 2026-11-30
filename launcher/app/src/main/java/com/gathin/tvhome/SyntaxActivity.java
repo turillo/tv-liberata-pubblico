@@ -61,7 +61,10 @@ public final class SyntaxActivity extends Activity {
         sections.add(new int[]{SectionIcon.SCREENSAVER, R.string.syntax_screensaver});
         sections.add(new int[]{SectionIcon.APPS, R.string.apps_title});
         if (Features.NEWS_TICKER) sections.add(new int[]{SectionIcon.NEWS, R.string.syntax_news});
-        if (Features.CHRISTMAS) sections.add(new int[]{SectionIcon.CHRISTMAS, R.string.xmas_title});
+        // 1.1.5: the Natale tile from 15 November to 10 January (the mode's own days are 1 December - 6 January).
+        if (Features.CHRISTMAS && Christmas.tileVisible(SyntaxPrefs.get(this).xmasToday())) {
+            sections.add(new int[]{SectionIcon.CHRISTMAS, R.string.xmas_title});
+        }
         sections.add(new int[]{SectionIcon.THEMES, R.string.theme_title});
         sections.add(new int[]{SectionIcon.SYSTEM, R.string.syntax_system});
         int room = getResources().getDisplayMetrics().widthPixels
@@ -382,6 +385,17 @@ public final class SyntaxActivity extends Activity {
         chip.setSelected(on);
     }
 
+    /** "attiva · mancano 24 giorni", "attiva · Buon Natale!", "spenta", or "dal 1 dicembre" before the season. */
+    private String xmasStatus(SyntaxSettings s) {
+        java.time.LocalDate d = s.xmasToday();
+        if (!Christmas.inSeason(d)) return getString(R.string.xmas_wait_summary);
+        if (!s.christmas()) return getString(R.string.xmas_off_summary);
+        int[] g = Christmas.greeting(d);
+        String when = g[0] == Christmas.COUNTDOWN ? getResources().getQuantityString(R.plurals.xmas_tile_days, g[1], g[1])
+                : ChristmasHome.lineFor(this, d);
+        return getString(R.string.xmas_on_summary, when);
+    }
+
     /** The tiles' lines, from the settings as they are now (counts and sizes off the main thread). */
     private void refresh() {
         SyntaxSettings s = SyntaxPrefs.get(this);
@@ -397,7 +411,7 @@ public final class SyntaxActivity extends Activity {
                 : s.homeTicker() ? getString(R.string.tile_news_home) : getString(R.string.tile_news_dream);
         String[] styleNames = getResources().getStringArray(R.array.theme_styles);
         String theme = styleNames[Theme.savedStyle(this)] + " · " + SyntaxThemeActivity.colorName(this, Theme.color(this));
-        String xmas = getString(s.christmas() ? R.string.xmas_on_summary : R.string.xmas_off_summary);
+        String xmas = xmasStatus(s);
         String system = getString(FilterSettings.on(this) ? R.string.tile_filter_on : R.string.tile_filter_off) + " · "
                 + getString(Updater.newerKnown(this) ? R.string.tile_update_available : R.string.tile_up_to_date);
         int minutes = s.wallpaperMinutes();

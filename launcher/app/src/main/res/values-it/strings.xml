@@ -445,10 +445,10 @@
     <string name="syntax_fetch_nothing">%1$s: nessuna foto nuova per ora</string>
     <string name="syntax_fetched_none">Nessuna foto nuova (quelle di oggi ci sono già, o le sorgenti non hanno risposto)</string>
     <string name="xmas_title">Natale</string>
-    <string name="xmas_intro">Neve, lucine e scene natalizie. Spenta di default: si accende solo a mano.</string>
+    <string name="xmas_intro">Neve, lucine, conto alla rovescia e sfondi natalizi nella Home. Si accende da sola dal 1 dicembre al 6 gennaio.</string>
     <string name="xmas_mode">Modalità Natale</string>
-    <string name="xmas_on_summary">Attiva</string>
-    <string name="xmas_off_summary">Spenta · accendila a dicembre</string>
+    <string name="xmas_on_summary">attiva · %1$s</string>
+    <string name="xmas_off_summary">spenta</string>
     <string name="xmas_home">Nella Home</string>
     <string name="xmas_wallpapers">Sfondi natalizi</string>
     <string name="xmas_wallpapers_title">Sfondi natalizi</string>
@@ -460,14 +460,14 @@
     <string name="xmas_theme_market">Mercatini</string>
     <string name="xmas_theme_tree">Alberi</string>
     <string name="xmas_theme_snow">Borghi innevati</string>
-    <string name="xmas_snow_home">Neve nella Home</string>
+    <string name="xmas_snow_home">Neve</string>
     <string name="xmas_countdown">Conto alla rovescia</string>
-    <string name="xmas_dock">Lucine nel dock</string>
+    <string name="xmas_dock">Lucine</string>
     <string name="xmas_scenes">Scene natalizie dello screensaver</string>
     <string name="xmas_only">Solo scene natalizie</string>
     <string name="xmas_snow_dream">Neve negli screensaver</string>
-    <string name="xmas_status_on">Modalità Natale attiva. Tieni premuto OK su una scena per provarla subito.</string>
-    <string name="xmas_status_off">Modalità Natale spenta: Home e screensaver sono come sempre.</string>
+    <string name="xmas_status_on">Attiva fino al 6 gennaio (%1$s). Se la spegni, resta spenta fino alla fine di queste feste.</string>
+    <string name="xmas_status_off">Spenta per queste feste: il prossimo dicembre si riaccende da sola.</string>
     <string name="xmas_eve">È la Vigilia!</string>
     <string name="xmas_day">Buon Natale!</string>
     <string name="xmas_holidays">Buone feste</string>
@@ -657,4 +657,11 @@
     <string name="cartolina_question">Vuoi far sapere a Syntax che usi TV Liberata?</string>
     <string name="cartolina_text">A ogni aggiornamento viene inviato solo il nome di questa TV, la versione e il modello.\nPuoi cambiare idea in Sistema.</string>
     <string name="cartolina_switch">Fai sapere la mia versione a Syntax</string>
+    <string name="xmas_wait_summary">dal 1 dicembre</string>
+    <string name="xmas_status_wait">Si accende da sola il 1 dicembre e si spegne il 7 gennaio.</string>
+    <string name="xmas_not_yet">La modalità Natale si accende da sola dal 1 dicembre al 6 gennaio.</string>
+    <plurals name="xmas_tile_days">
+        <item quantity="one">manca %1$d giorno</item>
+        <item quantity="other">mancano %1$d giorni</item>
+    </plurals>
 </resources>

@@ -19,8 +19,10 @@ final class Features {
     static final boolean SPACE_SCENES = false;
     /** The ANSA news ticker (Home and screensaver), and Il Post with it. */
     static final boolean NEWS_TICKER = true;   // 1.0.6: back, ANSA only, off until turned on
-    /** Christmas mode (wallpapers, snow, scenes, countdown). */
-    static final boolean CHRISTMAS = false;
+    /** Christmas mode on Home (snow, lights, countdown, Christmas wallpapers): 1.1.5, on by itself 1 Dec - 6 Jan. */
+    static final boolean CHRISTMAS = true;
+    /** Christmas on the screensaver (Santa, Advent, snow over the scenes, Christmas favourites): kept off. */
+    static final boolean XMAS_SCENES = false;
     /** Notice board on Home. */
     static final boolean BOARD = false;
     /** Devices' status written to a Google Sheet. */

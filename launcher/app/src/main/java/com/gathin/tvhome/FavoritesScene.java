@@ -167,7 +167,9 @@ final class FavoritesScene implements DreamScene {
     /** The next photo of the pool, decoded; {@code text} gets title, credit, source and the note. */
     private Bitmap next(String[] text) {
         SyntaxSettings s = SyntaxPrefs.get(context);
-        boolean xmas = FavoritesData.useXmas(s.christmas(), WallpaperLibrary.photos(context, true).length);
+        // 1.1.5: the screensaver keeps the usual favourites (Christmas on the screensaver stays off).
+        boolean xmas = Features.XMAS_SCENES
+                && FavoritesData.useXmas(s.christmas(), WallpaperLibrary.photos(context, true).length);
         File[] photos = WallpaperLibrary.photos(context, xmas);
         WallpaperState state = WallpaperLibrary.load(context, xmas);
         FavoritesData.Pool pool = FavoritesData.pool(WallpaperLibrary.ids(photos), state);

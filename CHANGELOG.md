@@ -1,5 +1,9 @@
 # Novità di TV Liberata
 
+## 1.1.5 — dicembre 2026
+- Arriva il Natale: neve, lucine sulla riga delle app, conto alla rovescia sotto il meteo e sfondi natalizi.
+- Si accende da sola dal 1 dicembre al 6 gennaio; si spegne in Impostazioni > Natale (e l'anno dopo torna da sola).
+
 ## 1.1.0 — novembre 2026
 - News: tolta la sezione Lazio (chi l'aveva la perde da sola).
 - Nuova domanda, una volta sola: "Vuoi far sapere a Syntax che usi TV Liberata?". Se rispondi Sì, a ogni aggiornamento viene inviato solo il nome di questa TV, la versione e il modello. Si cambia idea in Sistema, "Fai sapere la mia versione a Syntax".

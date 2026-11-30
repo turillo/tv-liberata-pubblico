@@ -539,10 +539,10 @@
     <string name="syntax_fetched_none">No new photos (today\'s are already here, or the sources did not answer)</string>
     <!-- Syntax TV, Natale: the Christmas mode. -->
     <string name="xmas_title">Christmas</string>
-    <string name="xmas_intro">Snow, lights and Christmas scenes. Off by default: switch it on yourself.</string>
+    <string name="xmas_intro">Snow, lights, countdown and Christmas wallpapers on Home. On by itself from 1 December to 6 January.</string>
     <string name="xmas_mode">Christmas mode</string>
-    <string name="xmas_on_summary">On</string>
-    <string name="xmas_off_summary">Off · switch it on in December</string>
+    <string name="xmas_on_summary">on · %1$s</string>
+    <string name="xmas_off_summary">off</string>
     <string name="xmas_home">On Home</string>
     <string name="xmas_wallpapers">Christmas wallpapers</string>
     <string name="xmas_wallpapers_title">Christmas wallpapers</string>
@@ -554,14 +554,14 @@
     <string name="xmas_theme_market">Markets</string>
     <string name="xmas_theme_tree">Trees</string>
     <string name="xmas_theme_snow">Snowy villages</string>
-    <string name="xmas_snow_home">Snow on Home</string>
+    <string name="xmas_snow_home">Snow</string>
     <string name="xmas_countdown">Countdown</string>
-    <string name="xmas_dock">Lights on the dock</string>
+    <string name="xmas_dock">Lights</string>
     <string name="xmas_scenes">Christmas screensaver scenes</string>
     <string name="xmas_only">Christmas scenes only</string>
     <string name="xmas_snow_dream">Snow on the screensaver</string>
-    <string name="xmas_status_on">Christmas mode is on. Hold OK on a scene to try it now.</string>
-    <string name="xmas_status_off">Christmas mode is off: Home and the screensaver are as usual.</string>
+    <string name="xmas_status_on">On until 6 January (%1$s). Turned off, it stays off until the end of these holidays.</string>
+    <string name="xmas_status_off">Off for these holidays: next December it comes back on by itself.</string>
     <string name="xmas_eve">It\'s Christmas Eve!</string>
     <string name="xmas_day">Merry Christmas!</string>
     <string name="xmas_holidays">Happy holidays</string>
@@ -781,4 +781,11 @@
     <string name="cartolina_question">Let Syntax know you use TV Liberata?</string>
     <string name="cartolina_text">At each update only this TV\u2019s name, the version and the model are sent.\nYou can change your mind in System.</string>
     <string name="cartolina_switch">Tell Syntax my version</string>
+    <string name="xmas_wait_summary">from 1 December</string>
+    <string name="xmas_status_wait">It turns on by itself on 1 December and off on 7 January.</string>
+    <string name="xmas_not_yet">Christmas mode turns on by itself from 1 December to 6 January.</string>
+    <plurals name="xmas_tile_days">
+        <item quantity="one">%1$d day to go</item>
+        <item quantity="other">%1$d days to go</item>
+    </plurals>
 </resources>

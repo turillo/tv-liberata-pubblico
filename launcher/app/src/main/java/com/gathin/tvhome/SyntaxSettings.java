@@ -540,7 +540,35 @@ final class SyntaxSettings {
     static final String KEY_XMAS = "xmas", XMAS_WALLPAPERS = "xmas_wallpapers", XMAS_SNOW_HOME = "xmas_snow_home",
             XMAS_COUNTDOWN = "xmas_countdown", XMAS_DOCK = "xmas_dock", XMAS_SNOW_DREAM = "xmas_snow_dream",
             KEY_XMAS_SCENES = "xmas_scenes", KEY_XMAS_ONLY = "xmas_only", KEY_XMAS_WALLPAPER = "xmas_wallpaper_minutes",
-            KEY_XMAS_SOURCES = "xmas_sources", KEY_XMAS_THEMES = "xmas_themes";
+            KEY_XMAS_SOURCES = "xmas_sources", KEY_XMAS_THEMES = "xmas_themes",
+            KEY_XMAS_OFF = "xmas_off_season", KEY_XMAS_TEST_DATE = "xmas_test_date";
+
+    /** Rome's date: the mode's season follows the Italian calendar wherever the TV's clock zone is set. */
+    static final java.time.ZoneId ROME = java.time.ZoneId.of("Europe/Rome");
+
+    /** Today for the Christmas mode: Rome's date, or the simulated one (the owner's tests, XmasDate). */
+    java.time.LocalDate xmasToday() {
+        String t = store.get(KEY_XMAS_TEST_DATE);
+        if (t != null && !t.isEmpty()) {
+            try {
+                // "date|set at": a simulated date lasts 24 hours, then the real one is back by itself.
+                String[] parts = t.trim().split("[|]");
+                long at = parts.length > 1 ? Long.parseLong(parts[1]) : 0;
+                if (System.currentTimeMillis() - at < TEST_DATE_MS) return java.time.LocalDate.parse(parts[0]);
+            } catch (RuntimeException ignored) {
+                // not a date: the real one
+            }
+        }
+        return java.time.LocalDate.now(ROME);
+    }
+
+    static final long TEST_DATE_MS = 24L * 60 * 60 * 1000;
+
+    /** The simulated date (yyyy-mm-dd) for the next 24 hours, or null/empty for the real one. */
+    void setXmasTestDate(String date) {
+        store.put(KEY_XMAS_TEST_DATE, date == null || date.trim().isEmpty() ? ""
+                : date.trim() + "|" + System.currentTimeMillis());
+    }
 
     /** The Christmas wallpapers' sources: Wikimedia and Unsplash. */
     static final List<String> XMAS_SOURCES = Collections.unmodifiableList(Edition.unsplash()
@@ -591,13 +619,26 @@ final class SyntaxSettings {
         return true;
     }
 
-    /** The master switch: off by default, only ever turned on by hand. */
+    /**
+     * The master switch (1.1.5): on by itself from 1 December to 6 January, off the rest of the year. Turned off by
+     * hand, it stays off until the end of that season only; next year it comes back on by itself.
+     */
     boolean christmas() {
-        return Features.CHRISTMAS && Boolean.parseBoolean(store.get(KEY_XMAS));
+        return christmasOn(xmasToday());
     }
 
-    void setChristmas(boolean on) {
-        store.put(KEY_XMAS, String.valueOf(on));
+    /** The same, for a given date. Plain Java, tested. */
+    boolean christmasOn(java.time.LocalDate d) {
+        if (!Features.CHRISTMAS || !Christmas.inSeason(d)) return false;
+        return !String.valueOf(Christmas.season(d)).equals(store.get(KEY_XMAS_OFF));
+    }
+
+    /** Turns the mode on or off for this season; false out of season (it cannot be turned on then). */
+    boolean setChristmas(boolean on) {
+        java.time.LocalDate d = xmasToday();
+        if (!Christmas.inSeason(d)) return false;
+        store.put(KEY_XMAS_OFF, on ? "" : String.valueOf(Christmas.season(d)));
+        return true;
     }
 
     /** An element's own switch (on by default, so the master turns everything on). */
@@ -612,6 +653,7 @@ final class SyntaxSettings {
 
     /** Whether an element is in effect: the master and its own switch. With the master off, nothing changes. */
     boolean xmas(String key) {
+        if (XMAS_SNOW_DREAM.equals(key) && !Features.XMAS_SCENES) return false;   // the screensaver stays as it is
         return christmas() && xmasSwitch(key);
     }
 
@@ -646,7 +688,7 @@ final class SyntaxSettings {
      */
     List<String> dreamCandidates() {
         List<String> base = scenes();
-        if (!christmas() || xmasScenes().isEmpty()) return base;
+        if (!Features.XMAS_SCENES || !christmas() || xmasScenes().isEmpty()) return base;
         List<String> out = new ArrayList<>(xmasOnly() ? Collections.<String>emptyList() : base);
         out.addAll(xmasScenes());
         return out;

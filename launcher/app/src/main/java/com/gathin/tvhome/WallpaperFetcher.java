@@ -127,6 +127,14 @@ final class WallpaperFetcher {
      * {@link #run()} with the mode on. Blocking: call it off the main thread.
      */
     List<WallpaperSources.Result> runChristmas() {
+        return runChristmas(false);
+    }
+
+    /**
+     * {@code first}: the archive is still empty (the first day of the mode): a first group now, two photos for each
+     * Christmas theme from each source, whatever today's count, so Home has Christmas photos at once.
+     */
+    List<WallpaperSources.Result> runChristmas(boolean first) {
         List<WallpaperSources.Result> results = new ArrayList<>();
         if (SyntaxPrefs.get(context).syncFrom() != null) {
             results.add(ArchiveShare.mirror(context));   // the other TV's Christmas photos come with the rest
@@ -136,7 +144,7 @@ final class WallpaperFetcher {
             WallpaperLibrary.migrate(context);
             File dir = WallpaperLibrary.archive(context, true);
             if (dir == null || (!dir.isDirectory() && !dir.mkdirs())) return results;
-            results.addAll(christmas(SyntaxPrefs.get(context), dir));
+            results.addAll(christmas(SyntaxPrefs.get(context), dir, first));
             trim(true, SyntaxPrefs.get(context).archiveCap());
         } catch (Exception e) {
             Log.w(TAG, "Christmas sources skipped: " + e.getMessage());
@@ -149,10 +157,11 @@ final class WallpaperFetcher {
      * (Wikimedia Commons; Unsplash with its key), as many a day as set in the Natale menu, saved in the
      * Christmas archive.
      */
-    private List<WallpaperSources.Result> christmas(SyntaxSettings s, File dir) {
+    private List<WallpaperSources.Result> christmas(SyntaxSettings s, File dir, boolean first) {
         List<WallpaperSources.Result> results = new ArrayList<>();
         List<String> themes = s.xmasThemes();
         for (String source : s.xmasSources()) {
+          for (String firstTheme : first ? themes : java.util.Collections.singletonList((String) null)) {
             if (Thread.currentThread().isInterrupted()) break;
             String key = "xmas_" + source;
             int perDay = s.xmasPerDay(source);
@@ -160,7 +169,7 @@ final class WallpaperFetcher {
                 results.add(new WallpaperSources.Result(key, 0, 0, perDay, true, false));
                 continue;
             }
-            int left = remaining(key, perDay);
+            int left = first ? 2 : remaining(key, perDay);
             if (left <= 0) {
                 results.add(new WallpaperSources.Result(key, 0, 0, perDay, false, true));
                 continue;
@@ -169,7 +178,7 @@ final class WallpaperFetcher {
             try {
                 WallpaperState state = WallpaperLibrary.load(context, true);
                 Set<String> have = new HashSet<>(WallpaperLibrary.ids(WallpaperLibrary.photos(context, true)));
-                String theme = themes.get(random.nextInt(themes.size()));
+                String theme = firstTheme != null ? firstTheme : themes.get(random.nextInt(themes.size()));
                 List<WallpaperSources.Photo> found;
                 if (WallpaperSources.WIKIMEDIA.equals(source)) {
                     found = WallpaperSources.parseWikimediaSearch(get(WallpaperSources.wikimediaSearchUrl(
@@ -204,6 +213,7 @@ final class WallpaperFetcher {
                 Log.w(TAG, key + " not refreshed: " + e.getMessage());
                 results.add(new WallpaperSources.Result(key, 0, discarded, perDay, true, false));
             }
+          }
         }
         return results;
     }

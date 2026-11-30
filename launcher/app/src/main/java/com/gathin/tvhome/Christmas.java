@@ -44,6 +44,25 @@ final class Christmas {
     private Christmas() {
     }
 
+    // ---- the season (1.1.5) ------------------------------------------------------------------------------------
+
+    /** The mode's own season: 1 December to 6 January, both included. */
+    static boolean inSeason(LocalDate d) {
+        int m = d.getMonthValue();
+        return m == 12 || (m == 1 && d.getDayOfMonth() <= 6);
+    }
+
+    /** The season a date belongs to, by the year of its December (6 January 2027 is season 2026). */
+    static int season(LocalDate d) {
+        return d.getMonthValue() == 1 ? d.getYear() - 1 : d.getYear();
+    }
+
+    /** The Natale tile in the settings: from 15 November to 10 January. */
+    static boolean tileVisible(LocalDate d) {
+        int m = d.getMonthValue(), day = d.getDayOfMonth();
+        return (m == 11 && day >= 15) || m == 12 || (m == 1 && day <= 10);
+    }
+
     // ---- the header's line -----------------------------------------------------------------------------------
 
     static final int COUNTDOWN = 0, EVE = 1, DAY = 2, HOLIDAYS = 3, NEW_YEAR = 4;

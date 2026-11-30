@@ -1296,8 +1296,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        // The Christmas snow steps aside while the remote is in use, so the focus moves at full speed.
-        if (christmasHome != null && event.getAction() == KeyEvent.ACTION_DOWN) christmasHome.userActive();
         if (handleSettingsKey(event)) return true;
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
                 && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {

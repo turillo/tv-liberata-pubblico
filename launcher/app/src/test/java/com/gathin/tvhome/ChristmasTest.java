@@ -50,6 +50,7 @@ public class ChristmasTest {
         org.junit.Assume.assumeTrue("off in 1.0 (Features)", Features.CHRISTMAS);
         Map<String, String> map = new HashMap<>();
         SyntaxSettings s = settings(map);
+        s.setXmasTestDate("2026-12-10");   // 1.1.5: the mode follows the date (ChristmasSeasonTest)
         s.setChristmas(true);
         assertTrue(s.xmas(SyntaxSettings.XMAS_SNOW_HOME));
         s.setXmasSwitch(SyntaxSettings.XMAS_SNOW_HOME, false);
