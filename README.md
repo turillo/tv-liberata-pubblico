@@ -56,9 +56,12 @@ Si fa **una volta** da un PC Windows sulla stessa rete della TV: dopo, il PC non
    estrai lo zip e fai doppio clic su `Configura-TV-Liberata.bat`.
 3. Conferma la TV trovata, sulla TV spunta "Consenti sempre" e premi OK, poi rispondi alle domande.
 
-Il programma installa TV Liberata, la rende Home, disattiva (senza cancellarle) le app Amazon di pubblicità e
-telemetria e lascia un backup per tornare indietro (scelta 2, "Annulla tutto e torna come prima"). Le liste che usa
-sono in questo repository: [pacchetto-app.json](pacchetto-app.json) e [pulizia-fireos.json](pulizia-fireos.json).
+Il programma installa TV Liberata, la rende Home, disattiva (senza cancellarle) le app di pubblicità e telemetria e
+lascia un backup per tornare indietro (scelta 5, "Annulla tutto e torna come prima"). Prima di toccare la TV mostra il
+piano ("Cosa farò su questa TV"), da cui si tolgono le voci che si vogliono tenere. Le liste che usa sono in questo
+repository: [pacchetto-app.json](pacchetto-app.json), [pulizia-fireos.json](pulizia-fireos.json) e
+[liste-tv.json](liste-tv.json), le liste per modello di cleanyourtv preparate da TV Liberata (fissate a un commit e
+controllate con SHA-256; per i modelli senza lista, solo i pacchetti che tutte le liste di quella marca spengono).
 
 La guida passo passo: [Guida-installazione-TV-Liberata.txt](Guida-installazione-TV-Liberata.txt); in breve:
 [Guida-rapida-TV-Liberata.txt](Guida-rapida-TV-Liberata.txt). Per le TV Android TV / Google TV cambiano solo i menu
@@ -130,7 +133,11 @@ del progetto l'APK è firmato con la chiave di debug e non si aggiorna dalle Rel
 ## Crediti e licenza
 
 TV Liberata nasce da [cleanyourtv](https://github.com/audiedv/cleanyourtv) di Gathin (licenza MIT), di cui
-riusa il launcher; le aggiunte sono rilasciate con la stessa licenza MIT (file [LICENSE](LICENSE)). Il carattere
+riusa il launcher; le aggiunte sono rilasciate con la stessa licenza MIT (file [LICENSE](LICENSE)). Il programma per
+PC usa le liste per modello di [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (Gathin23, MIT) e prende idee
+(categorie delle app, riconoscimento degli aggiornamenti, lista prudente di marca, comandi da PC) da
+[Clean Your TV](https://github.com/udhaykumarbala/cleanyourtv-app) (udhaykumarbala, MIT) e
+[CleanMyTV](https://github.com/wingedpanther/cleanmytv) (wingedpanther, MIT), con codice proprio. Il carattere
 Outfit è distribuito con la SIL Open Font License 1.1 ([launcher/FONT-LICENSE-OFL.txt](launcher/FONT-LICENSE-OFL.txt)).
 Foto: Bing (© dei rispettivi autori, uso come sfondo personale) e Wikimedia Commons (autore e licenza mostrati
 sotto ogni foto). Meteo: Open-Meteo (CC BY 4.0). Immagini: NASA, ESA/Webb, ESA/Hubble, EUMETSAT.

@@ -1,11 +1,11 @@
-TV LIBERATA - CONFIGURAZIONE DAL PC
-====================================
+TV LIBERATA - CONFIGURAZIONE DAL PC  (versione 2.0)
+===================================================
 
 A cosa serve
 ------------
 Su alcune Fire TV (Fire OS 7.7) Amazon non permette a TV Liberata di
 configurarsi da sola. Questo programma lo fa dal PC, UNA volta sola:
-dopo, il PC non serve piu'.
+dopo, il PC non serve piu'. Va bene anche per le TV Android TV / Google TV.
 
 Cosa serve
 ----------
@@ -25,15 +25,53 @@ Come si usa
 2. Fai doppio clic su  Configura-TV-Liberata.bat
    (se Windows avvisa "PC protetto": Ulteriori informazioni > Esegui comunque).
 3. Il programma scarica gli strumenti ADB ufficiali di Google (la prima
-   volta), cerca la TV sulla rete e ti chiede se e' quella giusta.
+   volta) e cerca le TV sulla rete. Mostra nome, modello e IP; le TV gia'
+   configurate da questo PC le riconosce anche se l'IP e' cambiato.
+   Le TV accese ma con il debug spento compaiono con la scritta
+   "trovata, ma il debug ADB e' spento".
 4. Sulla TV compare "Consentire il debug USB?": spunta
    "Consenti sempre da questo computer" e premi OK.
 5. Scegli  1  (Configura TV Liberata) e rispondi alle domande:
    il nome della TV e cosa fare delle app che non fanno parte di
-   TV Liberata: disinstallarle o nasconderle dalla Home
-   (non tocca niente senza chiedertelo).
-6. Alla fine la TV si riavvia e sul PC compare la scritta grande FATTO!
+   TV Liberata: disinstallarle o nasconderle dalla Home.
+6. Il programma mostra il riquadro "COSA FARO' SU QUESTA TV": le app che
+   spegnera', divise in Pubblicita', Tracciamento, App non richieste ed
+   Extra della marca, e quale lista ha usato. Per tenerne una scrivi il
+   suo numero (es. 3,7); Invio quando va bene. Prima non tocca niente.
+7. Alla fine la TV si riavvia e sul PC compare la scritta grande FATTO!
    con il riepilogo. Sulla TV, se compare "Fatto!", premi OK.
+
+TV con "Debug wireless" (abbinamento con codice)
+------------------------------------------------
+Le Google TV recenti hanno, al posto del solo "Debug ADB", il "Debug
+wireless". Sulla TV: Opzioni sviluppatore > Debug wireless (attivo) >
+"Associa dispositivo con codice di associazione". Nel programma, quando
+chiede la TV, scrivi  A : trova da solo la TV che aspetta, ti chiede solo
+il codice di 6 cifre mostrato sulla TV, si collega e, dove la TV lo
+permette, apre anche la porta 5555 per le volte successive. Se non la
+trova da solo, ti chiede l'indirizzo:porta mostrato sulla TV.
+Fire OS 8 (Fire TV Stick 4K 2a gen., 4K Max 2a gen.): non ancora provato
+da noi; se il menu ha solo "Debug ADB" funziona come le altre Fire TV.
+
+Il menu
+-------
+[1] Configura TV Liberata
+[2] Controlla dopo un aggiornamento della TV: rispegne le app che un
+    aggiornamento di sistema ha riacceso, ricontrolla Home, servizi,
+    filtro DNS e screensaver.
+[3] Extra TV: velocita' delle animazioni (normali, 0,5x, spente),
+    telecomando da PC (frecce, Invio = OK, Esc = Indietro, H = Home,
+    M = Menu, + e - = volume, P = accendi/spegni schermo, Q = esci),
+    riavvio della TV.
+[4] Rapporto per Syntax: un riepilogo della TV e dell'ultima
+    configurazione, gia' ripulito da indirizzi IP, numeri di serie, nomi
+    di reti e cartelle del PC. Viene copiato negli appunti e salvato in
+    un file rapporto-<nome>-<data>.txt: mandalo su WhatsApp.
+[5] Annulla tutto e torna come prima.
+[6] Salva lo script di ripristino: un file Ripristina-<nome>.bat nella
+    cartella del backup, che rimette tutto com'era anche senza questo
+    programma (serve la cartella platform-tools accanto al programma).
+[0] Esci
 
 Cosa fa sulla TV
 ----------------
@@ -41,26 +79,73 @@ Cosa fa sulla TV
 - installa TV Liberata se manca, e le sue app: Netflix, Prime Video,
   RaiPlay e YouTube (per alcune apre l'Appstore sulla TV:
   premi Scarica col telecomando);
-- disattiva (NON cancella) le app Amazon di pubblicita' e telemetria;
+- spegne (NON cancella) le app del piano: si riaccendono con "Annulla
+  tutto". La lista viene da quella per il modello esatto della TV; se il
+  modello non ha una lista, solo le app che TUTTE le liste di quella marca
+  spengono (lista prudente). Sulle Fire TV si aggiunge la nostra lista
+  Amazon, che vince in caso di dubbio;
+- non tocca MAI: Wi-Fi e rete, Play Store / Appstore, telecomando e
+  Bluetooth, ingressi HDMI e sintonizzatore, impostazioni, tastiera, i
+  servizi essenziali di Android, la configurazione iniziale (che sulle
+  Google TV puo' tenere la rete Wi-Fi) e la Home originale (di quella si
+  occupa il passo "TV Liberata come Home");
+- lascia stare, senza chiedere, le cose che la famiglia usa: assistente
+  vocale, Chromecast, screensaver, app di streaming e musica, lettori USB,
+  aggiornamenti di sistema;
 - toglie o nasconde, solo se lo confermi, le app che non fanno parte di
   TV Liberata (solo ora: le app che installerai dopo restano);
 - da' a TV Liberata i permessi che servono: Home, filtro DNS,
   aggiornamenti, screensaver;
 - solo sulle TV Android TV / Google TV (es. Sony): spegne (NON cancella)
   la Home originale di Google, che altrimenti torna dopo il riavvio, e
-  attiva il servizio tasti di TV Liberata che serve al pulsante Spegni;
+  attiva il servizio tasti di TV Liberata che serve al pulsante Spegni.
+  Se TV Liberata non diventa la Home (subito o dopo il riavvio), riaccende
+  da solo la Home originale e lo dice;
+- alla fine salva una piccola foto della Home nella cartella del backup;
 - lascia acceso il debug ADB.
 
 Tornare indietro
 ----------------
-Rilancia il programma e scegli  2  (Annulla tutto e torna come prima):
-riattiva le app disattivate (anche la Home originale delle Android TV),
-rimette la Home Amazon e le impostazioni di prima. Le app eventualmente disinstallate vanno riscaricate dall'Appstore
-(il programma te ne mostra l'elenco).
+Rilancia il programma e scegli  5  (Annulla tutto e torna come prima):
+riattiva le app spente (anche la Home originale delle Android TV),
+rimette la Home Amazon e le impostazioni di prima. Le app eventualmente
+disinstallate vanno riscaricate dall'Appstore (il programma te ne mostra
+l'elenco). Il backup si riconosce dal numero di serie della TV: va bene
+anche se nel frattempo l'IP e' cambiato. Il file pulizia-applicata.txt
+del backup (un'app per riga) si puo' usare anche con tools/restore.sh di
+cleanyourtv.
 
-Registro
---------
-Ogni avvio scrive un file Configura-TV-Liberata-<data>.log accanto al
-programma: se qualcosa non va, e' li' che si guarda.
+Sicurezza
+---------
+- Il debug ADB in rete (porta 5555) NON e' cifrato: usalo solo sulla rete
+  di casa, mai su reti pubbliche o condivise.
+- Se la TV accetta collegamenti senza chiedere il permesso
+  (ro.adb.secure diverso da 1) il programma mostra un avviso giallo.
+- Il programma usa la chiave ADB normale di questo PC (quella di
+  Windows nella cartella .android del tuo utente): Windows non permette
+  agli strumenti ufficiali di Google di usarne un'altra. Per togliere
+  l'accesso al PC: sulla TV, Opzioni sviluppatore > Revoca
+  autorizzazioni debug USB.
+
+File accanto al programma
+-------------------------
+- backup\<nome>-<data>\  il backup di ogni configurazione (con tv.txt,
+  pulizia-applicata.txt, anteprima-home.png, Ripristina-<nome>.bat);
+- tv-ricordate.json  le TV configurate da questo PC: nome, modello,
+  sistema, ultimo IP, data e canale;
+- Configura-TV-Liberata-<data>.log  il registro di ogni avvio: se
+  qualcosa non va, e' li' che si guarda;
+- liste-tv.json  le liste per modello (il programma controlla la sua
+  impronta SHA-256: se il file e' stato cambiato non lo usa).
+
+Crediti
+-------
+- Liste per modello: cleanyourtv di Gathin23, licenza MIT
+  (https://github.com/Gathin23/cleanyourtv), fissate a un commit.
+- Idee (categorie delle app, riconoscimento degli aggiornamenti, lista
+  prudente di marca, telecomando e comandi da PC): Clean Your TV di
+  udhaykumarbala (https://github.com/udhaykumarbala/cleanyourtv-app) e
+  CleanMyTV di wingedpanther (https://github.com/wingedpanther/cleanmytv),
+  entrambi con licenza MIT. Il codice di questo programma e' nostro.
 
 Progetto: https://github.com/turillo/tv-liberata-pubblico

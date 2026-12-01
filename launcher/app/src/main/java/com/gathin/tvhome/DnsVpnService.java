@@ -95,6 +95,11 @@ public final class DnsVpnService extends VpnService {
             } catch (Exception ignored) {
                 // still fine: the filter forwards them
             }
+            // Android TV: the system clock (SntpClient) looks up time.android.com on the Wi-Fi network itself. A VPN
+            // that cannot be bypassed forbids that, so after a reboot without the time the TV stayed in the build's
+            // year and every HTTPS download failed (Sony, 1 December 2026). Ordinary lookups still go through the
+            // filter; only code that picks a network on purpose goes around it. Fire OS keeps its clock another way.
+            if (!Device.isFireOs()) b.allowBypass();
             tun = b.establish();
         } catch (RuntimeException e) {
             Log.w(TAG, "VPN not started: " + e.getMessage());

@@ -187,15 +187,21 @@ Per controllare subito: Impostazioni TV Liberata -> Sistema ->
 * Il tasto Home riporta alla Home di Amazon
   -> succede a volte dopo un aggiornamento di Fire OS: riavvia la
      Fire TV (Impostazioni -> La mia Fire TV -> Riavvia). Se continua,
-     rilancia il programma per PC e scegli 1.
+     rilancia il programma per PC e scegli 2 (Controlla dopo un
+     aggiornamento della TV): rimette a posto Home, filtro e app che
+     l'aggiornamento ha riacceso.
 
 * Un'app non funziona piu' o manca qualcosa
-  -> rilancia il programma per PC e scegli 2 (Annulla tutto e torna
-     come prima), poi di nuovo 1.
+  -> rilancia il programma per PC e scegli 5 (Annulla tutto e torna
+     come prima), poi di nuovo 1. Oppure scegli 4 (Rapporto per
+     Syntax) e mandagli il file: e' gia' ripulito da IP e numeri di serie.
 
 * Voglio tornare alla Fire TV originale
   -> rilancia il programma per PC (dalla STESSA cartella, dove c'e'
-     il backup) e scegli  2  (Annulla tutto e torna come prima).
+     il backup) e scegli  5  (Annulla tutto e torna come prima).
+     Il backup si ritrova anche se nel frattempo l'IP della TV e'
+     cambiato. Con la scelta 6 salvi anche un Ripristina-<nome>.bat
+     che rimette tutto senza il programma.
      Poi, se vuoi, disinstalla TV Liberata da Impostazioni Fire TV
      -> Applicazioni -> Gestisci applicazioni.
      Le app eventualmente disinstallate vanno riscaricate

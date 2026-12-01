@@ -1,5 +1,8 @@
 # Novità di TV Liberata
 
+## 1.1.8 — dicembre 2026
+- TV Android (es. Sony): con il filtro acceso la TV riprende di nuovo l'ora da internet. Senza l'ora giusta non scaricava aggiornamenti, sfondi e catalogo.
+
 ## 1.1.7 — dicembre 2026
 - È arrivato il Calendario dell'Avvento: ogni giorno un regalo. Trovi il riquadro Avvento nella riga delle app.
 - Ogni casella ha anche una tradizione italiana del giorno; i regali non aperti ti aspettano, e restano tuoi anche dopo le feste.

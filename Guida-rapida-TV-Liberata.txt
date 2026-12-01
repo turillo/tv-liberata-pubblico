@@ -37,6 +37,6 @@ Non va sulle Fire TV con Fire OS 5 ne' sui modelli con Vega OS.
    Lascia attivo "Debug ADB": gli aggiornamenti arrivano da soli.
 
 
-Tornare indietro: rilancia il programma sul PC e scegli  2.
+Tornare indietro: rilancia il programma sul PC e scegli  5.
 Senza PC: Downloader, codice 8520002 (vedi la guida completa).
 Guida completa: Guida-installazione-TV-Liberata.txt
