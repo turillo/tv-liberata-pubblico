@@ -29,7 +29,8 @@ Cosa ti serve
   (stesso router / stesso Wi-Fi).
 - Il programma per PC:  tinyurl.com/Tv-liberata-pc
 
-Non hai un PC? Vedi l'APPENDICE B (installazione con Downloader).
+Non hai un PC? Usa il TELEFONO (vedi PARTE 3-BIS, la piu' semplice),
+oppure l'APPENDICE B (installazione con Downloader).
 
 NOTA: i nomi dei menu possono cambiare leggermente in base al modello
 e alla versione di Fire OS. Se una voce non corrisponde, cerca quella
@@ -62,6 +63,35 @@ Queste opzioni sono nascoste: si attivano cosi'.
 3. Torna alla Home (tasto Home del telecomando) e lascia la TV accesa.
 
 Sulla TV hai finito: il resto lo fa il PC.
+
+
+=====================================================================
+ PARTE 3-BIS - IN ALTERNATIVA AL PC: DAL TELEFONO ANDROID
+=====================================================================
+
+Serve un telefono Android 9 o piu' recente, sulla stessa Wi-Fi della TV.
+
+1. Dal telefono apri:
+      github.com/turillo/tv-liberata-telefono/releases/latest/download/tv-liberata-telefono.apk
+   e scarica il file. Aprilo: la prima volta Android chiede di
+   "consentire l'installazione da origini sconosciute" per il browser
+   (Chrome): consentilo, torna indietro e premi Installa.
+2. Apri "TV Liberata" sul telefono: cerca da sola la TV sulla Wi-Fi.
+   Tocca la tua TV.
+3. GUARDA LA TV: compare "Consentire il debug USB?". (Se la TV e' in
+   screensaver, premi prima un tasto del telecomando.) Spunta
+   "Consenti sempre" e premi OK.
+4. Tocca "Libera la TV": il telefono mostra cosa fara'. Togli la spunta
+   a quello che vuoi tenere, scrivi il nome della TV e premi
+   "Libera la TV". Da li' fa tutto da solo (circa 10 minuti):
+   tieni il telefono vicino e sulla stessa Wi-Fi.
+5. Alla fine compare "TUTTO A POSTO". Le PARTI 3 e 4 qui sotto (PC)
+   non servono.
+
+Nell'app ci sono anche il telecomando, "Controlla dopo un
+aggiornamento della TV" e "Annulla tutto e torna come prima".
+Le TV Google TV recenti con "Debug wireless": nell'app tocca
+"Associa con codice" e scrivi il codice di 6 cifre mostrato sulla TV.
 
 
 =====================================================================
