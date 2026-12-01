@@ -29,6 +29,9 @@ Cosa ti serve
   (stesso router / stesso Wi-Fi).
 - Il programma per PC:  tinyurl.com/Tv-liberata-pc
 
+Il sito, con le schermate e le domande frequenti:
+      turillo.github.io/tvliberata
+
 Non hai un PC? Usa il TELEFONO (vedi PARTE 3-BIS, la piu' semplice),
 oppure l'APPENDICE B (installazione con Downloader).
 
@@ -72,7 +75,7 @@ Sulla TV hai finito: il resto lo fa il PC.
 Serve un telefono Android 9 o piu' recente, sulla stessa Wi-Fi della TV.
 
 1. Dal telefono apri:
-      github.com/turillo/tv-liberata-telefono/releases/latest/download/tv-liberata-telefono.apk
+      tinyurl.com/tvliberata-telefono
    e scarica il file. Aprilo: la prima volta Android chiede di
    "consentire l'installazione da origini sconosciute" per il browser
    (Chrome): consentilo, torna indietro e premi Installa.

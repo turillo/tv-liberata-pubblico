@@ -9,6 +9,8 @@ Android TV: riconosce da sola su quale gira.
 Non serve root, non si disinstalla niente di Amazon: la Home Amazon resta installata e si torna indietro in un
 attimo (vedi [Tornare alla Home Amazon](#tornare-alla-home-amazon)).
 
+**Il sito, con le schermate e le domande frequenti: [turillo.github.io/tvliberata](https://turillo.github.io/tvliberata/)**
+
 ## Cosa fa
 
 - **Home con sfondi**: foto del giorno di Bing e di Wikimedia Commons, scaricate sulla TV e tenute in un
@@ -66,6 +68,12 @@ controllate con SHA-256; per i modelli senza lista, solo i pacchetti che tutte l
 La guida passo passo: [Guida-installazione-TV-Liberata.txt](Guida-installazione-TV-Liberata.txt); in breve:
 [Guida-rapida-TV-Liberata.txt](Guida-rapida-TV-Liberata.txt). Per le TV Android TV / Google TV cambiano solo i menu
 (appendice A della guida).
+
+### Senza PC: dal telefono Android
+
+L'app **TV Liberata · Telefono** fa dal telefono quello che fa il programma per PC: dal telefono apri
+**`tinyurl.com/tvliberata-telefono`**, installa l'app e segui le istruzioni
+(progetto: [turillo/tv-liberata-telefono](https://github.com/turillo/tv-liberata-telefono)).
 
 ### Senza PC: Downloader (alternativa)
 
