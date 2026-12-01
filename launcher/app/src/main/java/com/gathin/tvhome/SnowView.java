@@ -57,6 +57,21 @@ class SnowView extends View {
         setWillNotDraw(false);
     }
 
+    /** 1.1.7, Advent gift 6: one flake in three is a pre-drawn snow crystal (a bitmap, stamped each frame). */
+    private android.graphics.Bitmap crystal;
+    private final android.graphics.RectF dst = new android.graphics.RectF();
+
+    void setCrystals(boolean on) {
+        if (on && crystal == null) {
+            int s = Math.round(28 * dp);
+            crystal = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888);
+            AdventArt.snowflake(new Canvas(crystal), s, 0xFFFFFFFF, Math.max(1f, 1.4f * dp));
+        } else if (!on) {
+            crystal = null;
+        }
+        invalidate();
+    }
+
     void setSnow(boolean on) {
         snow = on;
         invalidate();
@@ -96,7 +111,13 @@ class SnowView extends View {
             float fy = (y[i] * span + speed[i] * t) % span - 2 * r[i];
             float fx = x[i] * w + sway[i] * (float) Math.sin(freq[i] * t * 6.283f + phase[i]);
             paint.setAlpha(alpha[i]);
-            canvas.drawCircle(fx, fy, r[i], paint);
+            if (crystal != null && i % 3 == 0) {
+                float half = r[i] * 3.2f;
+                dst.set(fx - half, fy - half, fx + half, fy + half);
+                canvas.drawBitmap(crystal, null, dst, paint);
+            } else {
+                canvas.drawCircle(fx, fy, r[i], paint);
+            }
         }
     }
 

@@ -23,21 +23,34 @@ final class Christmas {
      */
     static final List<String> SCENES = Collections.unmodifiableList(Arrays.asList(SANTA, ADVENT, FAVORITES));
 
-    /** Unsplash searches for the Christmas wallpapers. */
-    static final List<String> UNSPLASH_QUERIES = Collections.unmodifiableList(Arrays.asList(
-            "christmas lights", "christmas market", "christmas tree", "snow village"));
-    /** Wikimedia Commons searches, among its Quality images. */
-    static final List<String> WIKIMEDIA_QUERIES = Collections.unmodifiableList(Arrays.asList(
-            "christmas lights", "christmas market", "christmas tree", "snowy village winter"));
-
-    /** The Christmas wallpapers' themes (Syntax TV, Natale, Sorgenti), in the order of the queries above. */
+    /** The Christmas wallpapers' themes (Natale, Sfondi natalizi, Sorgenti): the first four from the start. */
     static final String THEME_LIGHTS = "lights", THEME_MARKET = "market", THEME_TREE = "tree", THEME_SNOW = "snow";
+    /** 1.1.7: the themes the Advent gifts add (Presepi, Piazze, Luci nel mondo, Aurore, Renne). */
+    static final String THEME_CRIB = "crib", THEME_SQUARES = "squares", THEME_WORLD = "world",
+            THEME_AURORA = "aurora", THEME_REINDEER = "reindeer";
     static final List<String> THEMES = Collections.unmodifiableList(Arrays.asList(THEME_LIGHTS, THEME_MARKET,
             THEME_TREE, THEME_SNOW));
+    static final List<String> ALL_THEMES = Collections.unmodifiableList(Arrays.asList(THEME_LIGHTS, THEME_MARKET,
+            THEME_TREE, THEME_SNOW, THEME_CRIB, THEME_SQUARES, THEME_WORLD, THEME_AURORA, THEME_REINDEER));
+
+    /**
+     * Wikimedia Commons searches (among its Quality images) and Unsplash ones, in ALL_THEMES' order. Checked by hand
+     * on 30 November 2026: "presepe napoletano" on Unsplash gives pizza and shops, "reindeer sleigh" horses and goats;
+     * Italian squares are nearly absent from Commons' Quality images, so that theme counts on Unsplash's "christmas
+     * rome" (trees in Rome's squares). Checked again on 1 December: on Commons "reindeer snow" gives the Red Arrows'
+     * planes and "Christmas illumination night" only four photos, so "reindeer" and "Christmas lights" there.
+     */
+    static final List<String> WIKIMEDIA_QUERIES = Collections.unmodifiableList(Arrays.asList(
+            "christmas lights", "christmas market", "christmas tree", "snowy village winter",
+            "presepe", "Christmas Italy", "Christmas lights", "aurora borealis", "reindeer"));
+    static final List<String> UNSPLASH_QUERIES = Collections.unmodifiableList(Arrays.asList(
+            "christmas lights", "christmas market", "christmas tree", "snow village",
+            "nativity scene", "christmas rome", "christmas lights city night", "aurora borealis lapland",
+            "reindeer snow"));
 
     /** The search for a theme on a source (Wikimedia Commons, or Unsplash). */
     static String query(String theme, boolean wikimedia) {
-        int i = Math.max(0, THEMES.indexOf(theme));
+        int i = Math.max(0, ALL_THEMES.indexOf(theme));
         return (wikimedia ? WIKIMEDIA_QUERIES : UNSPLASH_QUERIES).get(i);
     }
 

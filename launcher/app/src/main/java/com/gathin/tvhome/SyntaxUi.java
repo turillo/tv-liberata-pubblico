@@ -328,12 +328,38 @@ final class SyntaxUi {
                     focusable(this, 1.14f);
                     break;
                 }
+                case Theme.XMAS: {   // 1.1.7: balloons with a warm border and a small snowflake
+                    StateListDrawable states = new StateListDrawable();
+                    states.addState(new int[]{android.R.attr.state_focused}, rounded(c, 24, CARD, 3, ACCENT));
+                    states.addState(new int[]{android.R.attr.state_selected}, rounded(c, 24, CARD, 2, 0xFFF2C14E));
+                    states.addState(new int[0], rounded(c, 24, CARD, 1, 0x80F2C14E));
+                    setBackground(states);
+                    setTextColor(TEXT);
+                    setPadding(dp(c, 22), dp(c, 12), dp(c, 30), dp(c, 12));
+                    focusable(this, 1.05f);
+                    flake = true;
+                    break;
+                }
                 default:   // balloons, and the chips under the list items
                     setBackground(cardBackground(c, 24, CARD));
                     setTextColor(TEXT);
                     setPadding(dp(c, 22), dp(c, 12), dp(c, 22), dp(c, 12));
                     focusable(this, 1.05f);
             }
+        }
+
+        /** The Christmas style's small snowflake at the top right of each button. */
+        private boolean flake;
+
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            if (!flake) return;
+            float s = dp(getContext(), 11);
+            canvas.save();
+            canvas.translate(getWidth() - s - dp(getContext(), 11), dp(getContext(), 6));
+            AdventArt.snowflake(canvas, s, 0xCCFFFFFF, dp(getContext(), 1));
+            canvas.restore();
         }
 
         /** The tick in front of a switch's name shows only in the balloons and text styles. */

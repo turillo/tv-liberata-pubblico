@@ -338,14 +338,21 @@ final class WallpaperPlayer {
         rotateArchive(now);
     }
 
+    /** 1.1.7: a photo to show at the next turn, whatever the interval (an Advent gift's first wallpaper). */
+    static volatile String showNext;
+
     private void rotateArchive(long now) {
         if (loading) return;
         boolean xmas = useXmas();
+        String wanted = showNext;
+        File asked = wanted == null ? null : new File(xmas ? xmasArchive : archive, wanted);
+        if (asked != null && !asked.isFile()) asked = null;
+        if (asked != null) showNext = null;
         // The Christmas mode switched on or off: the other archive's photo goes at once, not after the interval.
         boolean wake = wokeUp && takeWake();
-        if (showingArchive && displayedXmas == xmas
+        if (asked == null && showingArchive && displayedXmas == xmas
                 && !WallpaperRotation.dueNow(preferences.getLong("bing_changed", 0), now, interval(xmas), wake, wake)) return;
-        File next = pickArchived(xmas);
+        File next = asked != null ? asked : pickArchived(xmas);
         if (next == null) return;
         loading = true;
         decoder.execute(() -> {

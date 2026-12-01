@@ -149,6 +149,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private HomeAlerts homeAlerts;
     /** Snow, dock lights and the countdown (Syntax TV, Natale); nothing while the mode is off. */
     private ChristmasHome christmasHome;
+    private AdventHome adventHome;
+    private String adventSeen;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
     private View ambient;
@@ -935,6 +937,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             reloadApps(true);
         }
         removedSeen = new HashSet<>(removedNow);
+        // 1.1.7: the Advent tile changes with the day and with the gifts waiting.
+        String advent = AdventHome.tileKey(this);
+        if (adventSeen != null && !advent.equals(adventSeen)) {
+            tilesReady = false;
+            reloadApps(true);
+        }
+        adventSeen = advent;
         if (openLiveTvAfterBoot()) return;
         updateGreeting();
         updateRace();
@@ -958,6 +967,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         homeTicker.resume();
         if (christmasHome == null) christmasHome = new ChristmasHome(this, grid, COLUMNS);
         christmasHome.resume();
+        if (adventHome == null) adventHome = new AdventHome(this);
+        adventHome.resume();
         handler.postDelayed(minuteTick, MINUTE_MS);
         if (festive && diya != null) {
             diya.start();
@@ -1181,6 +1192,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onPause();
         if (homeTicker != null) homeTicker.pause();
         if (christmasHome != null) christmasHome.pause();
+        if (adventHome != null) adventHome.pause();
         homeAlerts.hide();
         root.removeCallbacks(showIdleClock);
         endReorder();   // Home or another app while reordering keeps the order so far
@@ -1210,6 +1222,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         tileRefresh.onStop();
         if (homeTicker != null) homeTicker.hide();
         if (christmasHome != null) christmasHome.hide();
+        if (adventHome != null) adventHome.pause();
     }
 
     /**
@@ -1250,6 +1263,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onDestroy();
         if (homeTicker != null) homeTicker.hide();
         if (christmasHome != null) christmasHome.hide();
+        if (adventHome != null) adventHome.pause();
         homeAlerts.close();
         unregisterReceiver(packageReceiver);
         unregisterReceiver(screenOnReceiver);
@@ -1296,6 +1310,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (adventHome != null && event.getAction() == KeyEvent.ACTION_DOWN) adventHome.userActive();
         if (handleSettingsKey(event)) return true;
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
                 && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {

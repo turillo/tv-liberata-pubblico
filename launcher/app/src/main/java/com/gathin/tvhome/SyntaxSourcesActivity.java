@@ -102,13 +102,15 @@ public final class SyntaxSourcesActivity extends Activity {
 
         column.addView(SyntaxUi.label(this, getString(R.string.syntax_themes)));
         LinearLayout themes = SyntaxUi.chipRow(this);
-        int[] names = xmas ? new int[]{R.string.xmas_theme_lights, R.string.xmas_theme_market, R.string.xmas_theme_tree,
-                R.string.xmas_theme_snow}
+        int[] names = xmas ? XMAS_THEME_NAMES
                 : new int[]{R.string.syntax_theme_sea, R.string.syntax_theme_mountain, R.string.syntax_theme_city,
                 R.string.syntax_theme_nature, R.string.syntax_theme_space, R.string.syntax_theme_italy, R.string.syntax_theme_season};
-        List<String> allThemes = xmas ? Christmas.THEMES : WallpaperSources.THEMES;
+        List<String> allThemes = xmas ? Christmas.ALL_THEMES : WallpaperSources.THEMES;
+        Advent advent = AdventPrefs.get(this);
         for (int i = 0; i < allThemes.size(); i++) {
             String theme = allThemes.get(i);
+            // 1.1.7: an Advent theme shows once its gift is opened.
+            if (xmas && !Christmas.THEMES.contains(theme) && !advent.owns(adventKey(theme))) continue;
             TextView chip = compact(SyntaxUi.chip(this, getString(names[i])));
             chip.setOnClickListener(v -> {
                 SyntaxSettings s = SyntaxPrefs.get(this);
@@ -281,5 +283,16 @@ public final class SyntaxSourcesActivity extends Activity {
     protected void onDestroy() {
         worker.shutdownNow();
         super.onDestroy();
+    }
+
+    /** The Christmas themes' names, in Christmas.ALL_THEMES' order. */
+    static final int[] XMAS_THEME_NAMES = {R.string.xmas_theme_lights, R.string.xmas_theme_market,
+            R.string.xmas_theme_tree, R.string.xmas_theme_snow, R.string.xmas_theme_crib, R.string.xmas_theme_squares,
+            R.string.xmas_theme_world, R.string.xmas_theme_aurora, R.string.xmas_theme_reindeer};
+
+    /** The Advent gift that unlocks a Christmas theme. */
+    static String adventKey(String theme) {
+        for (Advent.Gift g : Advent.GIFTS) if (theme.equals(Advent.wallpaperTheme(g.key))) return g.key;
+        return "";
     }
 }

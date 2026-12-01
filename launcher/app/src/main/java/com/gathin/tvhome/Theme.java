@@ -17,8 +17,12 @@ final class Theme {
     // 1.0.9: the tiles style (4) is gone; a TV that had it goes back to balloons (clampStyle).
     static final int BALLOONS = 0, SEGMENTED = 1, LIST = 2, TEXT = 3;
     static final int STYLES = 4;
+    /** 1.1.7, Advent gift 22: balloons with a warm border and a small snowflake. Not 4 (the old tiles style). */
+    static final int XMAS = 5;
     static final int BG_BLUR = 0, BG_GLOW = 1, BG_PHOTO = 2, BG_LOGO = 3;
-    static final int BACKDROPS = 4;
+    /** 1.1.7, Advent gift 12: dark, with a large snowflake. */
+    static final int BG_SNOWFLAKE = 4;
+    static final int BACKDROPS = 5;
 
     /** The logo's orange: the default main colour, and always the TV Liberata tile's. */
     static final int ORANGE = 0xFFFF7A45;
@@ -87,7 +91,14 @@ final class Theme {
     }
 
     static int clampStyle(int s) {
-        return s >= 0 && s < STYLES ? s : BALLOONS;
+        return (s >= 0 && s < STYLES) || s == XMAS ? s : BALLOONS;
+    }
+
+    /** A style's name (Temi, the settings' tile). */
+    static String styleName(Context c, int style) {
+        if (style == XMAS) return c.getString(R.string.theme_style_xmas);
+        String[] names = c.getResources().getStringArray(R.array.theme_styles);
+        return names[Math.max(0, Math.min(names.length - 1, style))];
     }
 
     // ---- colour helpers (plain Java, tested) -------------------------------------------------------------------

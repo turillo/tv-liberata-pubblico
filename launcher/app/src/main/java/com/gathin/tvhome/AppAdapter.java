@@ -63,7 +63,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     static final class Entry {
-        static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3;
+        static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3, ADVENT = 4;
 
         final int kind;
         final String label;
@@ -322,6 +322,20 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     new ComponentName(ctx, HomeSettingsActivity.class), null,
                     ctx.getDrawable(R.drawable.ic_home_settings), null, 0));
         }
+        // 1.1.7: the Advent tile, 1 December - 6 January, right after "TV Liberata" (after the dock when that tile
+        // is in it, so the dock keeps its apps); not while the tiles are being moved.
+        if (!reordering && Advent.tileVisible(SyntaxPrefs.get(ctx).xmasToday())) {
+            int dock = 0;
+            while (dock < fresh.size() && isDocked(fresh.get(dock))) dock++;
+            int at = -1;
+            for (int i = 0; i < fresh.size(); i++) {
+                if (SyntaxActivity.class.getName().equals(fresh.get(i).component.getClassName())) at = i + 1;
+            }
+            if (at < 0 || at <= dock) at = Math.min(dock, fresh.size());
+            String label = ctx.getString(R.string.advent_tile_plain);
+            fresh.add(at, new Entry(Entry.ADVENT, label, new ComponentName(ctx, AdventActivity.class),
+                    AdventHome.tile(ctx), null, null, 0xFFC8102E));
+        }
         docked = 0;
         while (docked < fresh.size() && isDocked(fresh.get(docked))) docked++;
         emptySlots = dockRow && !reordering ? DockSlots.empty(docked, dockSize, fresh.size(), fillDock) : 0;
@@ -456,6 +470,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         h.card.setOnClickListener(v -> launch(e));
         h.card.setOnLongClickListener(v -> {
+            if (e.kind == Entry.ADVENT) {   // no app menu for the calendar: it opens, as with OK
+                launch(e);
+                return true;
+            }
             if (tileMenu) {
                 int pos = h.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) listener.onTileLongPress(pos, v);
@@ -476,6 +494,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (e.kind == Entry.HOME_SETTINGS) {
             ctx.startActivity(new Intent(ctx, HomeSettingsActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
+        if (e.kind == Entry.ADVENT) {
+            AdventHome.openCalendar(ctx);
             return;
         }
         Intent i = new Intent(Intent.ACTION_MAIN)
@@ -508,6 +530,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     int appCount() { return items.size(); }
+
+    /** 1.1.7: the "TV Liberata" tile (its settings), for the Advent garland around it. */
+    boolean isSettingsTile(int position) {
+        return position >= 0 && position < items.size()
+                && SyntaxActivity.class.getName().equals(items.get(position).component.getClassName());
+    }
 
     boolean isLibraryAt(int position) { return showLibrary && position == items.size(); }
 

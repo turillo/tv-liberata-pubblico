@@ -664,4 +664,129 @@
         <item quantity="one">manca %1$d giorno</item>
         <item quantity="other">mancano %1$d giorni</item>
     </plurals>
+    <!-- 1.1.7: the Advent calendar (Advent, AdventActivity, AdventHome) -->
+    <string name="advent_tile">Avvento · %1$d</string>
+    <string name="advent_tile_plain">Avvento</string>
+    <string name="advent_band_today">Oggi c\'è un regalo per te</string>
+    <string name="advent_sub">%1$s · %2$s</string>
+    <string name="advent_press_ok">premi OK</string>
+    <string name="advent_today">OGGI · premi OK</string>
+    <string name="advent_after">dal 7 gennaio i regali restano tuoi</string>
+    <string name="advent_legend">✓ aperti · lampeggia: oggi · lucchetto: si aprono nei prossimi giorni</string>
+    <string name="advent_kicker">GIORNO %1$d · IL TUO REGALO</string>
+    <string name="advent_tradition">LA TRADIZIONE DI OGGI</string>
+    <string name="advent_use">Usalo ora</string>
+    <string name="advent_later">Più tardi</string>
+    <string name="advent_close">Chiudi</string>
+    <string name="advent_in_use">Già attivo</string>
+    <string name="advent_greeting_default">Buon Natale da Syntax e da TV Liberata!</string>
+    <string name="advent_needs_xmas">Si vede con la modalità Natale accesa (Impostazioni, Natale).</string>
+    <string name="advent_downloading">Scarico le prime foto: compaiono in Home appena pronte.</string>
+    <string name="advent_calendar">Calendario dell\'Avvento</string>
+    <string name="advent_crystals">Neve a cristalli</string>
+    <string name="advent_snow_amount">Neve</string>
+    <string name="advent_lights">Lucine</string>
+    <string name="advent_garland">Ghirlanda</string>
+    <string name="advent_hat">Cappellino</string>
+    <string name="advent_phrase">Frase del giorno</string>
+    <string name="advent_passages">Passaggi nel cielo</string>
+    <string name="advent_gifts">Regali sbloccati</string>
+    <string name="xmas_theme_crib">Presepi</string>
+    <string name="xmas_theme_squares">Piazze a Natale</string>
+    <string name="xmas_theme_world">Luci nel mondo</string>
+    <string name="xmas_theme_aurora">Aurore boreali</string>
+    <string name="xmas_theme_reindeer">Renne e Nord</string>
+    <string name="theme_bg_snowflake">Fiocco di neve</string>
+    <string name="theme_style_xmas">Natale</string>
+    <string name="advent_to_xmas">Mancano %1$s a Natale</string>
+    <plurals name="advent_band_many">
+        <item quantity="one">Hai %1$d regalo da aprire</item>
+        <item quantity="other">Hai %1$d regali da aprire</item>
+    </plurals>
+    <plurals name="advent_opened">
+        <item quantity="one">%1$d regalo aperto</item>
+        <item quantity="other">%1$d regali aperti</item>
+    </plurals>
+    <plurals name="advent_opens_in">
+        <item quantity="one">Si apre domani</item>
+        <item quantity="other">Si apre tra %1$d giorni</item>
+    </plurals>
+    <plurals name="advent_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="advent_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <string-array name="advent_gift_names">
+        <item>Colore del tema Rosso Natale</item>
+        <item>Sfondi: Mercatini di Natale</item>
+        <item>Ghirlanda</item>
+        <item>Sfondi: Presepi</item>
+        <item>Sfondi: Borghi innevati</item>
+        <item>Neve a cristalli</item>
+        <item>Colore del tema Oro</item>
+        <item>Cappellino di Babbo Natale</item>
+        <item>Sfondi: Piazze a Natale</item>
+        <item>Lucine colorate</item>
+        <item>Frase del giorno</item>
+        <item>Sfondo dei menu Fiocco di neve</item>
+        <item>Colore del tema Argento ghiaccio</item>
+        <item>Sfondi: Luci nel mondo</item>
+        <item>Intensità della neve</item>
+        <item>Sfondi: Aurore boreali</item>
+        <item>Colore del tema Verde abete</item>
+        <item>Stella cometa</item>
+        <item>Sfondi: Renne e Nord</item>
+        <item>Sfondi: Alberi di Natale</item>
+        <item>Colore del tema Blu notte</item>
+        <item>Stile del menu Natale</item>
+        <item>Slitta di Babbo Natale</item>
+        <item>Gli auguri di Syntax</item>
+    </string-array>
+    <string-array name="advent_gift_text">
+        <item>Menu, selezioni e riquadri si colorano di rosso Natale.</item>
+        <item>Nuove foto di mercatini tra gli sfondi natalizi della Home.</item>
+        <item>Una ghirlanda intorno al riquadro TV Liberata nella riga delle app.</item>
+        <item>Presepi tra gli sfondi natalizi: pastori, capanne e presepi viventi.</item>
+        <item>Paesi e montagne sotto la neve tra gli sfondi natalizi.</item>
+        <item>Fiocchi più grandi, a forma di cristallo di neve.</item>
+        <item>Menu, selezioni e riquadri si colorano d\'oro.</item>
+        <item>Un piccolo cappellino rosso sull\'orologio della Home.</item>
+        <item>Alberi e luci nelle piazze, a Roma e nelle città italiane.</item>
+        <item>Scegli il colore delle lucine: calde, multicolore, bianche o blu.</item>
+        <item>Un detto della tradizione, diverso ogni giorno, sotto il conto alla rovescia.</item>
+        <item>Un nuovo sfondo per i menu, in Temi: un grande fiocco di neve.</item>
+        <item>Menu, selezioni e riquadri si colorano di argento ghiaccio.</item>
+        <item>Le luci di Natale delle città del mondo tra gli sfondi natalizi.</item>
+        <item>Neve leggera, normale o bufera: scegli tu.</item>
+        <item>Aurore boreali sulla Lapponia tra gli sfondi natalizi.</item>
+        <item>Menu, selezioni e riquadri si colorano di verde abete.</item>
+        <item>Ogni tanto una stella cometa attraversa il cielo della Home.</item>
+        <item>Renne e paesaggi innevati del Nord tra gli sfondi natalizi.</item>
+        <item>Nuove foto di alberi di Natale tra gli sfondi natalizi.</item>
+        <item>Menu, selezioni e riquadri si colorano di blu notte.</item>
+        <item>Un nuovo stile in Temi: pulsanti con piccoli fiocchi e bordo caldo.</item>
+        <item>La slitta con le renne vola nel cielo della Home. La sera della Vigilia passa più spesso.</item>
+        <item>Gli auguri su tutte le TV e, fino a mezzanotte, il conto alla rovescia in ore e minuti.</item>
+    </string-array>
+    <string-array name="advent_light_names">
+        <item>Calde</item>
+        <item>Multicolore</item>
+        <item>Bianche</item>
+        <item>Blu</item>
+    </string-array>
+    <string-array name="advent_snow_names">
+        <item>Leggera</item>
+        <item>Normale</item>
+        <item>Bufera</item>
+    </string-array>
+    <string-array name="advent_color_names">
+        <item>Rosso Natale</item>
+        <item>Oro</item>
+        <item>Argento ghiaccio</item>
+        <item>Verde abete</item>
+        <item>Blu notte</item>
+    </string-array>
 </resources>

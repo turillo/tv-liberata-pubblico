@@ -195,6 +195,10 @@
                 <action android:name="com.gathin.tvhome.THEME" />
             </intent-filter>
         </receiver>
+        <!-- 1.1.7: the Advent calendar, full screen (from Home's tile and Impostazioni, Natale). -->
+        <activity android:name=".AdventActivity" android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape" />
         <!-- 1.1.5: the owner's simulated date for the Christmas mode (adb only). -->
         <receiver
             android:name=".XmasDate"

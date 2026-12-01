@@ -548,18 +548,32 @@ final class SyntaxSettings {
 
     /** Today for the Christmas mode: Rome's date, or the simulated one (the owner's tests, XmasDate). */
     java.time.LocalDate xmasToday() {
+        return xmasNow().toLocalDate();
+    }
+
+    /**
+     * Now for the Christmas mode and the Advent calendar: Rome's time, or the simulated one. A simulated date
+     * ("2026-12-24") keeps today's real time; a simulated date and time ("2026-12-24T18:30") goes on from there with
+     * the clock. Either lasts 24 hours, then the real one is back by itself.
+     */
+    java.time.LocalDateTime xmasNow() {
         String t = store.get(KEY_XMAS_TEST_DATE);
         if (t != null && !t.isEmpty()) {
             try {
-                // "date|set at": a simulated date lasts 24 hours, then the real one is back by itself.
                 String[] parts = t.trim().split("[|]");
                 long at = parts.length > 1 ? Long.parseLong(parts[1]) : 0;
-                if (System.currentTimeMillis() - at < TEST_DATE_MS) return java.time.LocalDate.parse(parts[0]);
+                long since = System.currentTimeMillis() - at;
+                if (since < TEST_DATE_MS) {
+                    if (parts[0].contains("T")) {
+                        return java.time.LocalDateTime.parse(parts[0]).plusSeconds(Math.max(0, since / 1000));
+                    }
+                    return java.time.LocalDate.parse(parts[0]).atTime(java.time.LocalTime.now(ROME));
+                }
             } catch (RuntimeException ignored) {
                 // not a date: the real one
             }
         }
-        return java.time.LocalDate.now(ROME);
+        return java.time.LocalDateTime.now(ROME);
     }
 
     static final long TEST_DATE_MS = 24L * 60 * 60 * 1000;
@@ -603,18 +617,18 @@ final class SyntaxSettings {
 
     /** The Christmas themes ticked: all by default; one always stays. */
     List<String> xmasThemes() {
-        List<String> chosen = known(store.get(KEY_XMAS_THEMES), Christmas.THEMES);
+        List<String> chosen = known(store.get(KEY_XMAS_THEMES), Christmas.ALL_THEMES);
         return chosen.isEmpty() ? Christmas.THEMES : chosen;
     }
 
     boolean setXmasTheme(String theme, boolean on) {
-        if (!Christmas.THEMES.contains(theme)) return false;
+        if (!Christmas.ALL_THEMES.contains(theme)) return false;
         Set<String> set = new LinkedHashSet<>(xmasThemes());
         if (on) set.add(theme);
         else if (set.size() <= 1 && set.contains(theme)) return false;
         else set.remove(theme);
         List<String> ordered = new ArrayList<>();
-        for (String x : Christmas.THEMES) if (set.contains(x)) ordered.add(x);
+        for (String x : Christmas.ALL_THEMES) if (set.contains(x)) ordered.add(x);
         store.put(KEY_XMAS_THEMES, String.join(",", ordered));
         return true;
     }

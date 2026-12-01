@@ -409,8 +409,7 @@ public final class SyntaxActivity extends Activity {
         String news = !s.ticker() && !s.homeTicker() ? getString(R.string.tile_news_off)
                 : s.ticker() && s.homeTicker() ? getString(R.string.tile_news_both)
                 : s.homeTicker() ? getString(R.string.tile_news_home) : getString(R.string.tile_news_dream);
-        String[] styleNames = getResources().getStringArray(R.array.theme_styles);
-        String theme = styleNames[Theme.savedStyle(this)] + " · " + SyntaxThemeActivity.colorName(this, Theme.color(this));
+        String theme = Theme.styleName(this, Theme.savedStyle(this)) + " · " + SyntaxThemeActivity.colorName(this, Theme.color(this));
         String xmas = xmasStatus(s);
         String system = getString(FilterSettings.on(this) ? R.string.tile_filter_on : R.string.tile_filter_off) + " · "
                 + getString(Updater.newerKnown(this) ? R.string.tile_update_available : R.string.tile_up_to_date);

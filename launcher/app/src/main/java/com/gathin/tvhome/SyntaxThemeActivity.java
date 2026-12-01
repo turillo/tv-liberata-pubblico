@@ -31,7 +31,8 @@ public final class SyntaxThemeActivity extends Activity {
     private static int focusStyle = -1;
     private boolean redrawing;
     private boolean ready;
-    private final TextView[] styleChips = new TextView[Theme.STYLES];
+    private final java.util.List<TextView> styleChips = new java.util.ArrayList<>();
+    private final java.util.List<Integer> styleOf = new java.util.ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -47,12 +48,17 @@ public final class SyntaxThemeActivity extends Activity {
         styles.setOrientation(LinearLayout.HORIZONTAL);
         styles.setClipChildren(false);
         styles.setClipToPadding(false);
-        String[] names = getResources().getStringArray(R.array.theme_styles);
         int shown = Theme.style(this);
-        for (int i = 0; i < Theme.STYLES; i++) {
-            int style = i;
-            TextView chip = SyntaxUi.chip(this, names[i]);
-            chip.setSelected(i == Theme.savedStyle(this));
+        Advent advent = AdventPrefs.get(this);
+        // 1.1.7: the Christmas style once its Advent gift is opened (or while it is the style in use).
+        boolean xmasStyle = advent.owns(Advent.STYLE_XMAS) || Theme.savedStyle(this) == Theme.XMAS;
+        java.util.List<Integer> styleList = new java.util.ArrayList<>();
+        for (int i = 0; i < Theme.STYLES; i++) styleList.add(i);
+        if (xmasStyle) styleList.add(Theme.XMAS);
+        for (int k = 0; k < styleList.size(); k++) {
+            int style = styleList.get(k);
+            TextView chip = SyntaxUi.chip(this, Theme.styleName(this, style));
+            chip.setSelected(style == Theme.savedStyle(this));
             View.OnFocusChangeListener zoom = chip.getOnFocusChangeListener();
             chip.setOnFocusChangeListener((v, has) -> {
                 if (zoom != null) zoom.onFocusChange(v, has);
@@ -67,7 +73,8 @@ public final class SyntaxThemeActivity extends Activity {
                     LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(SyntaxUi.dp(this, 14));
             styles.addView(chip, lp);
-            styleChips[i] = chip;
+            styleChips.add(chip);
+            styleOf.add(style);
         }
         column.addView(styles);
         TextView hint = SyntaxUi.text(this, 14, R.string.font_light, SyntaxUi.MUTED);
@@ -78,13 +85,13 @@ public final class SyntaxThemeActivity extends Activity {
         // Main colour.
         column.addView(SyntaxUi.label(this, getString(R.string.theme_color)));
         LinearLayout colors = SyntaxUi.chipRow(this);
-        String[] colorNames = getResources().getStringArray(R.array.theme_colors);
         int current = Theme.color(this);
-        TextView[] colorChips = new TextView[Theme.PALETTE.length + 1];
+        int[] palette = palette(this);
+        TextView[] colorChips = new TextView[palette.length + 1];
         boolean custom = true;
-        for (int i = 0; i < Theme.PALETTE.length; i++) {
-            int color = Theme.PALETTE[i];
-            TextView chip = swatch(SyntaxUi.chip(this, colorNames[i]), color);
+        for (int i = 0; i < palette.length; i++) {
+            int color = palette[i];
+            TextView chip = swatch(SyntaxUi.chip(this, colorName(this, color, false)), color);
             chip.setSelected(color == current);
             custom &= color != current;
             chip.setOnClickListener(v -> {
@@ -98,7 +105,7 @@ public final class SyntaxThemeActivity extends Activity {
         customChip.setSelected(custom);
         customChip.setOnClickListener(v -> pickCustom());
         SyntaxUi.addChip(colors, customChip);
-        colorChips[Theme.PALETTE.length] = customChip;
+        colorChips[palette.length] = customChip;
         SyntaxUi.group(getString(R.string.theme_color), colorChips);
         column.addView(colors);
 
@@ -106,10 +113,12 @@ public final class SyntaxThemeActivity extends Activity {
         column.addView(SyntaxUi.label(this, getString(R.string.theme_backdrop)));
         LinearLayout backs = SyntaxUi.chipRow(this);
         String[] backNames = getResources().getStringArray(R.array.theme_backdrops);
-        TextView[] backChips = new TextView[Theme.BACKDROPS];
-        for (int i = 0; i < Theme.BACKDROPS; i++) {
+        // 1.1.7: "Fiocco di neve" once its Advent gift is opened (or while in use).
+        boolean flakeBg = advent.owns(Advent.BG_SNOWFLAKE) || Theme.backdrop(this) == Theme.BG_SNOWFLAKE;
+        TextView[] backChips = new TextView[flakeBg ? Theme.BACKDROPS : Theme.BG_SNOWFLAKE];
+        for (int i = 0; i < backChips.length; i++) {
             int b = i;
-            backChips[i] = SyntaxUi.chip(this, backNames[i]);
+            backChips[i] = SyntaxUi.chip(this, i == Theme.BG_SNOWFLAKE ? getString(R.string.theme_bg_snowflake) : backNames[i]);
             backChips[i].setSelected(i == Theme.backdrop(this));
             backChips[i].setOnClickListener(v -> {
                 Theme.setBackdrop(this, b);
@@ -137,7 +146,8 @@ public final class SyntaxThemeActivity extends Activity {
 
         setContentView(outer);
         int focus = focusStyle >= 0 ? focusStyle : shown;
-        styleChips[Math.max(0, Math.min(Theme.STYLES - 1, focus))].requestFocus();
+        int at = Math.max(0, styleOf.indexOf(focus));
+        styleChips.get(at).requestFocus();
         // Focus changes from here on are the user's: only now does a new style redraw the page.
         outer.post(() -> ready = true);
     }
@@ -212,13 +222,30 @@ public final class SyntaxThemeActivity extends Activity {
         picker.requestFocus();
     }
 
-    /** The colour's name in the palette, or "personalizzato". */
+    /** The colour's name in the palette (the Advent colours too), or "personalizzato"; lower case. */
     static String colorName(Context c, int color) {
+        return colorName(c, color, true);
+    }
+
+    static String colorName(Context c, int color, boolean lower) {
+        String name = null;
         String[] names = c.getResources().getStringArray(R.array.theme_colors);
-        for (int i = 0; i < Theme.PALETTE.length && i < names.length; i++) {
-            if (Theme.PALETTE[i] == color) return names[i].toLowerCase(java.util.Locale.ITALIAN);
-        }
-        return c.getString(R.string.theme_custom).toLowerCase(java.util.Locale.ITALIAN);
+        for (int i = 0; i < Theme.PALETTE.length && i < names.length; i++) if (Theme.PALETTE[i] == color) name = names[i];
+        String[] advent = c.getResources().getStringArray(R.array.advent_color_names);
+        for (int i = 0; i < Advent.COLORS.length && i < advent.length; i++) if (Advent.COLORS[i] == color) name = advent[i];
+        if (name == null) name = c.getString(R.string.theme_custom);
+        return lower ? name.toLowerCase(java.util.Locale.ITALIAN) : name;
+    }
+
+    /** The palette: the seven colours, then the Advent ones this TV has opened (1.1.7). */
+    static int[] palette(Context c) {
+        Advent advent = AdventPrefs.get(c);
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (int p : Theme.PALETTE) out.add(p);
+        for (int i = 0; i < Advent.COLOR_KEYS.length; i++) if (advent.owns(Advent.COLOR_KEYS[i])) out.add(Advent.COLORS[i]);
+        int[] a = new int[out.size()];
+        for (int i = 0; i < a.length; i++) a[i] = out.get(i);
+        return a;
     }
 
     /** The custom colour: a bar of hues with a marker, and the chosen colour's swatch at its brightness. */

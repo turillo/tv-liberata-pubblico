@@ -556,6 +556,31 @@ function ServiziSenzaGuard([string]$lista) {
     $l = if ($lista -eq 'null' -or -not $lista) { @() } else { @($lista -split ':' | Where-Object { $_ }) }
     return (@($l | Where-Object { $_ -notmatch [regex]::Escape("$Pkg/") })) -join ':'
 }
+# Android TV: le Home installate (pacchetti) e quella che il sistema usa davvero.
+# Solo i launcher veri vengono spenti: niente Impostazioni, configurazione iniziale o app del televisore.
+$HomeDaSpegnere = '^(com\.google\.android\.tvlauncher|com\.google\.android\.apps\.tv\.launcherx|com\.google\.android\.leanbacklauncher|com\.android\.launcher3?|.*launcher.*)$'
+$HomeProtette = 'settings|setup|provision|tungsten|fallback|^android$|^com\.gathin\.'
+function HomeInstallate {
+    $out = Sh 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
+    $l = @()
+    foreach ($r in ($out -split "`r?`n")) { if ($r -match '^\s*([A-Za-z0-9_.]+)/') { $l += $Matches[1] } }
+    return @($l | Select-Object -Unique)
+}
+function HomePredefinita {
+    $out = Sh 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
+    $ultima = (($out -split "`r?`n") | Where-Object { $_ -match '/' } | Select-Object -Last 1)
+    if ($ultima -match '^\s*([A-Za-z0-9_.]+)/') { return $Matches[1] }
+    return ''
+}
+# Android TV: il servizio di accessibilita' che serve al pulsante "Spegni" della Home (PowerOff). HomeKeyService
+# e non InputKeyService: con le impostazioni di base intercetta solo il tasto "Tutte le app" (che la Sony non ha),
+# mentre InputKeyService si prenderebbe il tasto Ingressi del telecomando. Le copie della vecchia app vanno via.
+$TastiTv = "$Pkg/com.gathin.tvhome.HomeKeyService"
+function ServiziConTasti([string]$lista) {
+    $l = if ($lista -eq 'null' -or -not $lista) { @() } else { @($lista -split ':' | Where-Object { $_ }) }
+    $l = @($l | Where-Object { $_ -ne $TastiTv -and $_ -notmatch '^com\.gathin\.tvhome/' })
+    return (@($l) + $TastiTv) -join ':'
+}
 function NomeApp([string]$p) {
     $l = Sh "dumpsys package $p 2>/dev/null | grep -m1 'versionName'"
     return "$p  $($l.Trim())"
@@ -848,7 +873,42 @@ function Configura {
     } else {
         $v = Voce 'imposto la Home'
         $o = Fai "cmd package set-home-activity $Pkg/com.gathin.tvhome.MainActivity"
-        if ($Prova) { Chiudi $v 'prova' 'DarkGreen' } elseif ($o -match 'Success') { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') } else { Chiudi $v '!!' 'Yellow'; Avviso "Home: $o" }
+        if ($Prova) { Chiudi $v 'prova' 'DarkGreen' } elseif ($o -match 'Success') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso "Home: $o" }
+        $Script:Sub = 0.3
+        # Android TV torna alla sua Home (Google/Sony) anche dopo set-home-activity: la spengo (pm disable-user,
+        # riattivabile; il nome finisce nel backup e "Annulla tutto" la riaccende).
+        $altre = @(HomeInstallate | Where-Object { $_ -ne $Pkg -and $_ -notmatch $HomeProtette })
+        $spente = @()
+        if ($altre.Count -eq 0) { Nota 'nessun''altra Home da spegnere' }
+        foreach ($p in $altre) {
+            if ($p -notmatch $HomeDaSpegnere) { Nota "Home $p lasciata accesa (non e' un launcher conosciuto)"; continue }
+            $v = Voce "spengo la Home originale $p"
+            $o = Fai "pm disable-user --user 0 $p"
+            if ($Prova) { Chiudi $v 'prova' 'DarkGreen'; $spente += $p }
+            elseif ($o -match 'disabled') { Chiudi $v 'spenta'; $spente += $p }
+            else { Chiudi $v '!!' 'Yellow'; Avviso "Home originale $p non spenta: $o" }
+        }
+        if (-not $Prova) { $spente | Out-File -Encoding ascii "$dir\home-spente.txt" }
+        $Script:Sub = 0.7
+        $v = Voce 'controllo la Home predefinita'
+        if ($Prova) { Chiudi $v 'prova' 'DarkGreen' }
+        else {
+            $hp = HomePredefinita
+            if ($hp -eq $Pkg) { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') }
+            else { Chiudi $v '!!' 'Yellow'; Avviso "la Home predefinita e' ancora $hp" }
+        }
+        $Script:Sub = 0.85
+        $v = Voce 'attivo il servizio tasti (pulsante Spegni)'
+        $nuova = ServiziConTasti (Sh 'settings get secure enabled_accessibility_services')
+        Fai "settings put secure enabled_accessibility_services $nuova" | Out-Null
+        Fai 'settings put secure accessibility_enabled 1' | Out-Null
+        if ($Prova) { Chiudi $v 'prova' 'DarkGreen'; Nota "servizi: $nuova" }
+        else {
+            $legato = $false
+            for ($i = 0; $i -lt 10; $i++) { if ((Sh 'dumpsys accessibility') -match 'HomeKeyService') { $legato = $true; break }; Gira 1000 }
+            if ($legato) { Chiudi $v; [void]$Fatto.Add('servizio tasti attivo (Spegni)') }
+            else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo: il pulsante Spegni non funzionera''' }
+        }
     }
 
     # 8. Screensaver e filtro
@@ -889,7 +949,9 @@ function Configura {
     $v = Voce 'controllo la Home'
     Gira 5000
     $davanti = Sh 'dumpsys window windows 2>/dev/null | grep mCurrentFocus'
-    if ($davanti -match [regex]::Escape("$Pkg/")) { Chiudi $v; [void]$Fatto.Add('dopo il riavvio la Home e'' TV Liberata') } else { Chiudi $v '!!' 'Yellow'; Avviso "dopo il riavvio la Home non e' TV Liberata" }
+    # Android TV: conta la Home predefinita (all'accensione la Sony puo' partire sull'ingresso TV/HDMI).
+    $okHome = if ($FireOs) { $davanti -match [regex]::Escape("$Pkg/") } else { (HomePredefinita) -eq $Pkg }
+    if ($okHome) { Chiudi $v; [void]$Fatto.Add('dopo il riavvio la Home e'' TV Liberata') } else { Chiudi $v '!!' 'Yellow'; Avviso "dopo il riavvio la Home non e' TV Liberata" }
     $Script:Sub = 0.85
     $v = Voce 'controllo il filtro DNS'
     # Il filtro riparte dopo l'avvio, anche qualche decina di secondi dopo: lo aspetto fino a un minuto.
@@ -903,6 +965,9 @@ function Configura {
     if ($FireOs) {
         $v = Voce 'controllo il servizio Home'
         if ((Sh 'dumpsys accessibility') -match 'FireHomeGuard|Home Fire TV') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio Home non attivo' }
+    } else {
+        $v = Voce 'controllo il servizio tasti'
+        if ((Sh 'dumpsys accessibility') -match 'HomeKeyService') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo dopo il riavvio' }
     }
     ChiudiCruscotto
     Riepilogo $ScrittaFatto @('Sulla TV premi OK su "Fatto!".')
@@ -924,7 +989,7 @@ function Annulla {
 
     ProssimoPasso
     $daRiattivare = @()
-    foreach ($d in ($dirs | ForEach-Object { "$($_.FullName)\pulizia-applicata.txt" })) {
+    foreach ($d in ($dirs | ForEach-Object { "$($_.FullName)\pulizia-applicata.txt"; "$($_.FullName)\home-spente.txt" })) {
         if (Test-Path $d) { $daRiattivare += @(Get-Content $d | Where-Object { $_ }) }
     }
     $prima = Get-Content "$dir\pacchetti-disattivati.txt"

@@ -48,6 +48,38 @@ public final class SyntaxChristmasActivity extends Activity {
         toggle(home, SyntaxSettings.XMAS_COUNTDOWN, R.string.xmas_countdown);
         column.addView(home);
 
+        // 1.1.7: the Advent gifts that change Home, each once unlocked (nothing shows before).
+        Advent advent = AdventPrefs.get(this);
+        LinearLayout gifts = SyntaxUi.chipRow(this);
+        giftToggle(gifts, advent, Advent.CRYSTALS, R.string.advent_crystals);
+        giftToggle(gifts, advent, Advent.GARLAND, R.string.advent_garland);
+        giftToggle(gifts, advent, Advent.HAT, R.string.advent_hat);
+        giftToggle(gifts, advent, Advent.PHRASE, R.string.advent_phrase);
+        if (advent.owns(Advent.COMET) || advent.owns(Advent.SLEIGH)) {
+            TextView sky = SyntaxUi.chip(this, getString(R.string.advent_passages));
+            sky.setOnClickListener(v -> {
+                Advent a = AdventPrefs.get(this);
+                a.setChoice(Advent.PASSAGES, a.choice(Advent.PASSAGES, 1) == 1 ? 0 : 1);
+                refresh();
+            });
+            sky.setTag(R.string.advent_passages);
+            passages = sky;
+            SyntaxUi.addChip(gifts, sky);
+            SyntaxUi.toggle(sky);
+        }
+        if (gifts.getChildCount() > 0) {
+            gifts.setPadding(0, SyntaxUi.dp(this, 12), 0, 0);
+            column.addView(gifts);
+        }
+        if (advent.owns(Advent.SNOW_AMOUNT)) {
+            column.addView(choiceRow(advent, Advent.SNOW_AMOUNT, R.string.advent_snow_amount,
+                    getResources().getStringArray(R.array.advent_snow_names), Advent.SNOW_NORMAL));
+        }
+        if (advent.owns(Advent.LIGHT_COLORS)) {
+            column.addView(choiceRow(advent, Advent.LIGHT_COLORS, R.string.advent_lights,
+                    getResources().getStringArray(R.array.advent_light_names), Advent.LIGHTS_WARM));
+        }
+
         LinearLayout pics = SyntaxUi.chipRow(this);
         pics.setPadding(0, SyntaxUi.dp(this, 12), 0, 0);
         // Its own grid: photos (attive, preferite, elimina), interval, sources, "Scarica ora", "Usa nella Home".
@@ -55,6 +87,11 @@ public final class SyntaxChristmasActivity extends Activity {
         wallpapers.setOnClickListener(v -> startActivity(new android.content.Intent(this, SyntaxWallpaperActivity.class)
                 .putExtra(SyntaxWallpaperActivity.EXTRA_XMAS, true)));
         SyntaxUi.addChip(pics, wallpapers);
+        if (Advent.calendarOpen(SyntaxPrefs.get(this).xmasToday())) {
+            TextView calendar = SyntaxUi.chip(this, getString(R.string.advent_calendar) + "  ›");
+            calendar.setOnClickListener(v -> AdventHome.openCalendar(this));
+            SyntaxUi.addChip(pics, calendar);
+        }
         column.addView(pics);
 
         status = SyntaxUi.text(this, 15, R.string.font_light, SyntaxUi.MUTED);
@@ -64,6 +101,50 @@ public final class SyntaxChristmasActivity extends Activity {
         setContentView(outer);
         refresh();
         master.requestFocus();
+    }
+
+    private TextView passages;
+    private final Map<String, TextView> giftSwitches = new LinkedHashMap<>();
+    private final Map<String, TextView[]> choices = new LinkedHashMap<>();
+
+    /** An Advent gift's switch (on once opened, unless "Più tardi"); only when the TV has it. */
+    private void giftToggle(LinearLayout row, Advent advent, String key, int label) {
+        if (!advent.owns(key)) return;
+        TextView chip = SyntaxUi.chip(this, getString(label));
+        chip.setOnClickListener(v -> {
+            Advent a = AdventPrefs.get(this);
+            a.setOn(key, !a.on(key));
+            refresh();
+        });
+        chip.setTag(label);
+        giftSwitches.put(key, chip);
+        SyntaxUi.addChip(row, chip);
+        SyntaxUi.toggle(chip);
+    }
+
+    /** One choice of an Advent gift (snow amount, lights' colours): a label and one button per option. */
+    private LinearLayout choiceRow(Advent advent, String key, int label, String[] names, int fallback) {
+        LinearLayout row = SyntaxUi.chipRow(this);
+        row.setPadding(0, SyntaxUi.dp(this, 12), 0, 0);
+        TextView l = SyntaxUi.text(this, 15, R.string.font_regular, SyntaxUi.MUTED);
+        l.setText(label);
+        l.setPadding(0, 0, SyntaxUi.dp(this, 12), 0);
+        row.addView(l);
+        TextView[] chips = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            int value = i;
+            chips[i] = SyntaxUi.chip(this, names[i]);
+            chips[i].setOnClickListener(v -> {
+                Advent a = AdventPrefs.get(this);
+                a.setOn(key, true);
+                a.setChoice(key, value);
+                refresh();
+            });
+            SyntaxUi.addChip(row, chips[i]);
+        }
+        SyntaxUi.group(l, chips);
+        choices.put(key, chips);
+        return row;
     }
 
     private void toggle(LinearLayout row, String key, int label) {
@@ -98,6 +179,22 @@ public final class SyntaxChristmasActivity extends Activity {
             e.getValue().setAlpha(on ? 1f : 0.55f);   // still editable: they wait for the master
         }
         wallpapers.setAlpha(on ? 1f : 0.55f);
+        Advent advent = AdventPrefs.get(this);
+        for (Map.Entry<String, TextView> e : giftSwitches.entrySet()) {
+            boolean v = advent.on(e.getKey());
+            e.getValue().setSelected(v);
+            e.getValue().setText((v ? "✓ " : "") + getString((Integer) e.getValue().getTag()));
+        }
+        if (passages != null) {
+            boolean v = advent.choice(Advent.PASSAGES, 1) == 1;
+            passages.setSelected(v);
+            passages.setText((v ? "✓ " : "") + getString(R.string.advent_passages));
+        }
+        for (Map.Entry<String, TextView[]> e : choices.entrySet()) {
+            int fallback = Advent.SNOW_AMOUNT.equals(e.getKey()) ? Advent.SNOW_NORMAL : Advent.LIGHTS_WARM;
+            int chosen = advent.on(e.getKey()) ? advent.choice(e.getKey(), fallback) : fallback;
+            for (int i = 0; i < e.getValue().length; i++) e.getValue()[i].setSelected(i == chosen);
+        }
         if (!Christmas.inSeason(today)) status.setText(R.string.xmas_status_wait);
         else status.setText(on ? getString(R.string.xmas_status_on, ChristmasHome.lineFor(this, today))
                 : getString(R.string.xmas_status_off));

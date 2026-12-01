@@ -49,10 +49,26 @@ final class ChristmasHome {
         try {
             SyntaxSettings s = SyntaxPrefs.get(activity);
             boolean snow = s.xmas(SyntaxSettings.XMAS_SNOW_HOME), lights = s.xmas(SyntaxSettings.XMAS_DOCK);
-            if (snow || lights) {
-                if (overlay == null) overlay = new Overlay();
+            // 1.1.7: the Advent gifts on Home (with the Christmas mode on).
+            Advent advent = AdventPrefs.get(activity);
+            boolean on = s.christmas();
+            boolean garland = on && advent.on(Advent.GARLAND), hat = on && advent.on(Advent.HAT);
+            int amount = advent.on(Advent.SNOW_AMOUNT) ? advent.choice(Advent.SNOW_AMOUNT, Advent.SNOW_NORMAL)
+                    : Advent.SNOW_NORMAL;
+            if (overlay != null && overlay.amount != amount) {
+                hide();
+                overlay = null;   // a new number of flakes: a new view
+            }
+            if (snow || lights || garland || hat) {
+                if (overlay == null) overlay = new Overlay(amount);
                 overlay.setSnow(snow);
                 overlay.lights = lights;
+                overlay.garland = garland;
+                overlay.hat = hat;
+                overlay.setCrystals(snow && advent.on(Advent.CRYSTALS));
+                overlay.colors = advent.on(Advent.LIGHT_COLORS)
+                        ? Advent.LIGHT_PALETTES[Math.max(0, Math.min(3, advent.choice(Advent.LIGHT_COLORS, 0)))]
+                        : Advent.LIGHT_PALETTES[Advent.LIGHTS_WARM];
                 resumed = true;
                 attach();
                 overlay.setVisibility(View.VISIBLE);
@@ -62,6 +78,8 @@ final class ChristmasHome {
                 hide();
             }
             showCountdown(s.xmas(SyntaxSettings.XMAS_COUNTDOWN), s.xmasToday());
+            handler.removeCallbacks(minute);
+            if (countdown != null && countdown.getVisibility() == View.VISIBLE) handler.postDelayed(minute, 30_000);
             firstPhotos(s);
         } catch (RuntimeException e) {
             Log.w(TAG, "Christmas decorations skipped: " + e.getMessage());
@@ -70,6 +88,17 @@ final class ChristmasHome {
     }
 
     private boolean resumed;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** The countdown follows the clock (hours and minutes on the Eve, with the Advent gift 24). */
+    private final Runnable minute = new Runnable() {
+        @Override
+        public void run() {
+            if (!resumed || countdown == null) return;
+            SyntaxSettings s = SyntaxPrefs.get(activity);
+            countdown.setText(lineNow(activity, s));
+            handler.postDelayed(this, 30_000);
+        }
+    };
 
     /**
      * 1.1.5: the snow and lights stay on while the remote is in use (until 1.1.0 they hid at each key and came back
@@ -81,6 +110,7 @@ final class ChristmasHome {
     /** Home is covered: the snow and lights stop moving. */
     void pause() {
         resumed = false;
+        handler.removeCallbacks(minute);
         if (overlay != null) overlay.stop();
     }
 
@@ -149,7 +179,7 @@ final class ChristmasHome {
         }
         if (countdown == null) return;
         countdown.setVisibility(on ? View.VISIBLE : View.GONE);
-        if (on) countdown.setText(lineFor(activity, today));
+        if (on) countdown.setText(lineNow(activity, SyntaxPrefs.get(activity)));
     }
 
     private static final java.util.concurrent.ExecutorService FETCH = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -175,6 +205,21 @@ final class ChristmasHome {
         });
     }
 
+    /**
+     * The countdown now: on 24 December, with the Advent gift 24, the hours and minutes to midnight ("Mancano 5 ore
+     * e 30 minuti a Natale"); otherwise the day's line.
+     */
+    static String lineNow(android.content.Context a, SyntaxSettings s) {
+        java.time.LocalDateTime now = s.xmasNow();
+        int[] hm = AdventPrefs.get(a).on(Advent.GREETINGS) ? Advent.toChristmas(now) : null;
+        if (hm == null) return lineFor(a, now.toLocalDate());
+        android.content.res.Resources r = a.getResources();
+        String hours = r.getQuantityString(R.plurals.advent_hours, hm[0], hm[0]);
+        String minutes = r.getQuantityString(R.plurals.advent_minutes, hm[1], hm[1]);
+        String left = hm[0] == 0 ? minutes : hm[1] == 0 ? hours : hours + " e " + minutes;
+        return a.getString(R.string.advent_to_xmas, left);
+    }
+
     static String lineFor(android.content.Context a, LocalDate d) {
         int[] g = Christmas.greeting(d);
         switch (g[0]) {
@@ -189,7 +234,12 @@ final class ChristmasHome {
     /** The window's view: SnowView's snow, plus the dock's lights. */
     private final class Overlay extends SnowView {
         private static final int BULBS = 22;
-        private final int[] colors = {0xFFFFD27A, 0xFFFFF1D6, 0xFFFFB36B, 0xFFFFE6A8};
+        int[] colors = Advent.LIGHT_PALETTES[Advent.LIGHTS_WARM];
+        final int amount;
+        boolean garland, hat;
+        private android.graphics.Bitmap hatSprite;
+        private final RectF tvTile = new RectF(), clockAt = new RectF();
+        private long placesAt;
         private final Paint bulb = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint wire = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -198,8 +248,9 @@ final class ChristmasHome {
         private final float density;
         boolean lights;
 
-        Overlay() {
-            super(activity, 57, 1f);   // 42 until 11 November 2026: about a third more
+        Overlay(int amount) {
+            super(activity, Advent.flakes(57, amount), 1f);   // 42 until 11 November 2026: about a third more
+            this.amount = amount;
             density = getResources().getDisplayMetrics().density;
             wire.setStyle(Paint.Style.STROKE);
             wire.setStrokeWidth(density);
@@ -219,6 +270,20 @@ final class ChristmasHome {
 
         @Override
         void drawExtra(Canvas canvas, float t) {
+            if (garland || hat) places();
+            if (garland && !tvTile.isEmpty()) {
+                RectF g = new RectF(tvTile);
+                g.inset(-7 * density, -7 * density);
+                AdventArt.garland(canvas, g, density, t);
+            }
+            if (hat && !clockAt.isEmpty()) {
+                // Small and tilted, resting on the first digit, under the greeting above the clock.
+                if (hatSprite == null) hatSprite = AdventArt.hatBitmap(Math.round(36 * density));
+                canvas.save();
+                canvas.rotate(-14, clockAt.left, clockAt.top);
+                canvas.drawBitmap(hatSprite, clockAt.left - 6 * density, clockAt.top - hatSprite.getHeight() * 0.42f, null);
+                canvas.restore();
+            }
             if (!lights) return;
             // The dock's place on screen, measured at most every half second (it only moves with the row).
             long now = android.os.SystemClock.uptimeMillis();
@@ -237,10 +302,39 @@ final class ChristmasHome {
                 float by = y + 3 * density * (float) Math.sin(f * Math.PI * 6);
                 float lit = 0.35f + 0.65f * (0.5f + 0.5f * (float) Math.sin(t * 0.9f + i * 1.7f));
                 glow.setAlpha(Math.round(255 * lit));
+                glow.setColorFilter(new android.graphics.PorterDuffColorFilter(colors[i % colors.length],
+                        android.graphics.PorterDuff.Mode.SRC_IN));
                 canvas.drawBitmap(glowSprite, bx - glowSprite.getWidth() / 2f, by - glowSprite.getHeight() / 2f, glow);
                 bulb.setColor(colors[i % colors.length]);
                 bulb.setAlpha(Math.round(110 + 145 * lit));
                 canvas.drawCircle(bx, by, 2.6f * density, bulb);
+            }
+        }
+
+        /** Where the TV Liberata tile and the clock are, measured at most every half second. */
+        private void places() {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - placesAt < 500) return;
+            placesAt = now;
+            tvTile.setEmpty();
+            for (int i = 0; i < grid.getChildCount(); i++) {
+                View child = grid.getChildAt(i);
+                int pos = grid.getChildAdapterPosition(child);
+                if (pos < 0 || !(grid.getAdapter() instanceof AppAdapter)
+                        || !((AppAdapter) grid.getAdapter()).isSettingsTile(pos)) continue;
+                View card = child.findViewById(R.id.card);
+                if (card == null) card = child;
+                card.getLocationOnScreen(at);
+                tvTile.set(at[0], at[1], at[0] + card.getWidth() * card.getScaleX(), at[1] + card.getHeight() * card.getScaleY());
+            }
+            clockAt.setEmpty();
+            View clock = activity.findViewById(R.id.clock);
+            if (clock != null && clock.isShown() && clock instanceof TextView) {
+                clock.getLocationOnScreen(at);
+                TextView t = (TextView) clock;
+                // The first digits: the top of the glyphs, not of the view's padding.
+                float top = at[1] + t.getBaseline() + t.getPaint().ascent() * 0.72f;
+                clockAt.set(at[0] + t.getPaddingLeft(), top, at[0] + t.getWidth(), top + 1);
             }
         }
 

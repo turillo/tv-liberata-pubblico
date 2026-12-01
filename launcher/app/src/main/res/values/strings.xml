@@ -788,4 +788,158 @@
         <item quantity="one">%1$d day to go</item>
         <item quantity="other">%1$d days to go</item>
     </plurals>
+    <!-- 1.1.7: the Advent calendar (Advent, AdventActivity, AdventHome) -->
+    <string name="advent_tile">Advent · %1$d</string>
+    <string name="advent_tile_plain">Advent</string>
+    <string name="advent_band_today">A gift for you today</string>
+    <string name="advent_sub">%1$s · %2$s</string>
+    <string name="advent_press_ok">press OK</string>
+    <string name="advent_today">TODAY · press OK</string>
+    <string name="advent_after">from 7 January the gifts stay yours</string>
+    <string name="advent_legend">✓ opened · glowing: today · lock: opens in the coming days</string>
+    <string name="advent_kicker">DAY %1$d · YOUR GIFT</string>
+    <string name="advent_tradition">TODAY\'S TRADITION</string>
+    <string name="advent_use">Use it now</string>
+    <string name="advent_later">Later</string>
+    <string name="advent_close">Close</string>
+    <string name="advent_in_use">Already on</string>
+    <string name="advent_greeting_default">Merry Christmas from Syntax and TV Liberata!</string>
+    <string name="advent_needs_xmas">Shown with Christmas mode on (Settings, Christmas).</string>
+    <string name="advent_downloading">Downloading the first photos: they come to Home as soon as they are ready.</string>
+    <string name="advent_calendar">Advent calendar</string>
+    <string name="advent_crystals">Crystal snow</string>
+    <string name="advent_snow_amount">Snow</string>
+    <string name="advent_lights">Lights</string>
+    <string name="advent_garland">Garland</string>
+    <string name="advent_hat">Santa\'s hat</string>
+    <string name="advent_phrase">Saying of the day</string>
+    <string name="advent_passages">Passages in the sky</string>
+    <string name="advent_gifts">Unlocked gifts</string>
+    <string name="xmas_theme_crib">Nativity scenes</string>
+    <string name="xmas_theme_squares">Squares at Christmas</string>
+    <string name="xmas_theme_world">Lights of the world</string>
+    <string name="xmas_theme_aurora">Northern lights</string>
+    <string name="xmas_theme_reindeer">Reindeer and the North</string>
+    <string name="theme_bg_snowflake">Snowflake</string>
+    <string name="theme_style_xmas">Christmas</string>
+    <string name="advent_to_xmas">%1$s to Christmas</string>
+    <plurals name="advent_band_many">
+        <item quantity="one">%1$d gift to open</item>
+        <item quantity="other">%1$d gifts to open</item>
+    </plurals>
+    <plurals name="advent_opened">
+        <item quantity="one">%1$d gift opened</item>
+        <item quantity="other">%1$d gifts opened</item>
+    </plurals>
+    <plurals name="advent_opens_in">
+        <item quantity="one">Opens tomorrow</item>
+        <item quantity="other">Opens in %1$d days</item>
+    </plurals>
+    <plurals name="advent_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="advent_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string-array name="advent_gift_names">
+        <item>Theme colour Christmas red</item>
+        <item>Wallpapers: Christmas markets</item>
+        <item>Garland</item>
+        <item>Wallpapers: Nativity scenes</item>
+        <item>Wallpapers: Snowy villages</item>
+        <item>Crystal snow</item>
+        <item>Theme colour Gold</item>
+        <item>Santa\'s hat</item>
+        <item>Wallpapers: Squares at Christmas</item>
+        <item>Coloured lights</item>
+        <item>Saying of the day</item>
+        <item>Snowflake menu background</item>
+        <item>Theme colour Ice silver</item>
+        <item>Wallpapers: Lights of the world</item>
+        <item>Snow amount</item>
+        <item>Wallpapers: Northern lights</item>
+        <item>Theme colour Fir green</item>
+        <item>Comet</item>
+        <item>Wallpapers: Reindeer and the North</item>
+        <item>Wallpapers: Christmas trees</item>
+        <item>Theme colour Night blue</item>
+        <item>Christmas menu style</item>
+        <item>Santa\'s sleigh</item>
+        <item>Syntax\'s greetings</item>
+    </string-array>
+    <string-array name="advent_gift_text">
+        <item>Menus, highlights and tiles turn Christmas red.</item>
+        <item>New photos of Christmas markets among the Christmas wallpapers.</item>
+        <item>A garland around the TV Liberata tile in the apps row.</item>
+        <item>Nativity scenes among the Christmas wallpapers.</item>
+        <item>Villages and mountains under the snow.</item>
+        <item>Larger flakes, shaped like snow crystals.</item>
+        <item>Menus, highlights and tiles turn gold.</item>
+        <item>A small red hat on Home\'s clock.</item>
+        <item>Trees and lights in the squares of Rome and other Italian cities.</item>
+        <item>Choose the lights: warm, multicolour, white or blue.</item>
+        <item>A traditional saying, a new one each day, under the countdown.</item>
+        <item>A new background for the menus, in Themes: a large snowflake.</item>
+        <item>Menus, highlights and tiles turn ice silver.</item>
+        <item>The Christmas lights of the world\'s cities.</item>
+        <item>Light snow, normal or a blizzard: your choice.</item>
+        <item>Northern lights over Lapland.</item>
+        <item>Menus, highlights and tiles turn fir green.</item>
+        <item>Now and then a comet crosses Home\'s sky.</item>
+        <item>Reindeer and snowy northern landscapes.</item>
+        <item>New photos of Christmas trees.</item>
+        <item>Menus, highlights and tiles turn night blue.</item>
+        <item>A new style in Themes: buttons with small snowflakes and a warm border.</item>
+        <item>Santa\'s sleigh and reindeer fly across Home\'s sky, more often on Christmas Eve.</item>
+        <item>Greetings on every TV and, until midnight, the countdown in hours and minutes.</item>
+    </string-array>
+    <string-array name="advent_phrases" translatable="false">
+        <item>Natale viene una volta all\'anno.</item>
+        <item>A tavola non s\'invecchia.</item>
+        <item>Santa Lucia, il giorno più corto che ci sia.</item>
+        <item>Chi trova un amico trova un tesoro.</item>
+        <item>Natale al sole, Pasqua al tizzone.</item>
+        <item>Casa mia, casa mia, per piccina che tu sia, tu mi sembri una badia.</item>
+        <item>Chi va piano va sano e va lontano.</item>
+        <item>L\'appetito vien mangiando.</item>
+        <item>Paese che vai, usanza che trovi.</item>
+        <item>Gli amici si vedono nel bisogno.</item>
+        <item>Dopo la pioggia viene il sereno.</item>
+        <item>Chi la dura la vince.</item>
+        <item>Il buongiorno si vede dal mattino.</item>
+        <item>A Natale siamo tutti più buoni.</item>
+        <item>Natale con i tuoi, Pasqua con chi vuoi.</item>
+        <item>Una mano lava l\'altra, e tutte e due lavano il viso.</item>
+        <item>Il tempo è galantuomo.</item>
+        <item>Meglio un uovo oggi che una gallina domani.</item>
+        <item>Chi dorme non piglia pesci.</item>
+        <item>Chi ben comincia è a metà dell\'opera.</item>
+        <item>Tutto è bene quel che finisce bene.</item>
+        <item>Anno nuovo, vita nuova.</item>
+        <item>Ride bene chi ride ultimo.</item>
+        <item>Chi semina raccoglie.</item>
+        <item>L\'unione fa la forza.</item>
+        <item>Domani arriva la Befana: ai buoni i dolci, agli altri il carbone.</item>
+        <item>L\'Epifania tutte le feste porta via.</item>
+    </string-array>
+    <string-array name="advent_light_names">
+        <item>Warm</item>
+        <item>Multicolour</item>
+        <item>White</item>
+        <item>Blue</item>
+    </string-array>
+    <string-array name="advent_snow_names">
+        <item>Light</item>
+        <item>Normal</item>
+        <item>Blizzard</item>
+    </string-array>
+    <string-array name="advent_color_names">
+        <item>Christmas red</item>
+        <item>Gold</item>
+        <item>Ice silver</item>
+        <item>Fir green</item>
+        <item>Night blue</item>
+    </string-array>
 </resources>

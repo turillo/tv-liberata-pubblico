@@ -24,15 +24,32 @@ public final class XmasDate extends BroadcastReceiver {
         } else if (intent.getStringExtra("data") != null) {
             String d = intent.getStringExtra("data").trim();
             try {
-                java.time.LocalDate.parse(d);
+                if (d.contains("T")) java.time.LocalDateTime.parse(d);
+                else java.time.LocalDate.parse(d);
                 s.setXmasTestDate(d);
             } catch (RuntimeException e) {
-                setResultData("data non valida (aaaa-mm-gg): " + d);
+                setResultData("data non valida (aaaa-mm-gg oppure aaaa-mm-ggThh:mm): " + d);
                 return;
             }
         }
         java.time.LocalDate today = s.xmasToday();
-        setResultData("data " + today + (s.christmas() ? ", Natale attivo" : ", Natale spento")
+        Advent advent = AdventPrefs.get(c);
+        // 1.1.7, the owner's tests: --ez azzera true (a new calendar), --ei apri N (box N; 99: all open to the date),
+        // --es passaggio comet|sleigh (it flies at Home's next return).
+        if (intent.getBooleanExtra("azzera", false)) {
+            c.getSharedPreferences("advent", Context.MODE_PRIVATE).edit().clear().apply();
+            advent = AdventPrefs.get(c);
+        }
+        int open = intent.getIntExtra("apri", 0);
+        if (open == 99) for (int day = 1; day <= Advent.unlocked(today); day++) advent.open(day, today);
+        else if (open > 0) advent.open(open, today);
+        String on = intent.getStringExtra("acceso");   // a gift's own switch on (it must be opened)
+        if (on != null && advent.owns(on)) advent.setOn(on, true);
+        String passage = intent.getStringExtra("passaggio");
+        if (Advent.COMET.equals(passage) || Advent.SLEIGH.equals(passage)) AdventGifts.passageNow = passage;
+        setResultData("data " + s.xmasNow().withNano(0) + ", Avvento: " + Advent.unlocked(today) + " sbloccate, "
+                + advent.waiting(today).size() + " da aprire"
+                + (Advent.tileVisible(today) ? ", riquadro Avvento visibile" : ", riquadro Avvento nascosto") + (s.christmas() ? ", Natale attivo" : ", Natale spento")
                 + (Christmas.tileVisible(today) ? ", riquadro visibile" : ", riquadro nascosto")
                 + ", riga: " + ChristmasHome.lineFor(c, today));
     }

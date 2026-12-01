@@ -1,5 +1,9 @@
 # Novità di TV Liberata
 
+## 1.1.7 — dicembre 2026
+- È arrivato il Calendario dell'Avvento: ogni giorno un regalo. Trovi il riquadro Avvento nella riga delle app.
+- Ogni casella ha anche una tradizione italiana del giorno; i regali non aperti ti aspettano, e restano tuoi anche dopo le feste.
+
 ## 1.1.5 — dicembre 2026
 - Arriva il Natale: neve, lucine sulla riga delle app, conto alla rovescia sotto il meteo e sfondi natalizi.
 - Si accende da sola dal 1 dicembre al 6 gennaio; si spegne in Impostazioni > Natale (e l'anno dopo torna da sola).

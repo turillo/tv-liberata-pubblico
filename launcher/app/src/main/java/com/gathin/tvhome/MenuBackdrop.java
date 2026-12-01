@@ -66,6 +66,8 @@ final class MenuBackdrop {
             }
             case Theme.BG_LOGO:
                 return logo(c);
+            case Theme.BG_SNOWFLAKE:
+                return snowflake(c);
             default:
                 return glow(c);
         }
@@ -86,6 +88,25 @@ final class MenuBackdrop {
         bottom.setGradientCenter(0.95f, 0.98f);
         bottom.setGradientRadius(w * 0.40f);
         return new LayerDrawable(new Drawable[]{new ColorDrawable(0xFF06080C), top, bottom});
+    }
+
+    /** 1.1.7, Advent gift 12: night blue, with a large, faint snowflake at the top right. */
+    static Drawable snowflake(Context c) {
+        android.util.DisplayMetrics m = c.getResources().getDisplayMetrics();
+        int w = Math.max(1, m.widthPixels / 2), h = Math.max(1, m.heightPixels / 2);   // half size, scaled up
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        canvas.drawColor(0xFF070B16);
+        Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        halo.setShader(new android.graphics.RadialGradient(w * 0.82f, h * 0.2f, w * 0.5f, 0x332F6FD6, 0x002F6FD6,
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, w, h, halo);
+        float s = h * 1.1f;
+        canvas.save();
+        canvas.translate(w - s * 0.72f, -s * 0.28f);
+        AdventArt.snowflake(canvas, s, 0x22FFFFFF, Math.max(2f, s * 0.012f));
+        canvas.restore();
+        return new BitmapDrawable(c.getResources(), b);
     }
 
     /** Dark, with TV Liberata's lock big and almost invisible (about 7%) at the top right. */

@@ -135,6 +135,25 @@ final class WallpaperFetcher {
      * Christmas theme from each source, whatever today's count, so Home has Christmas photos at once.
      */
     List<WallpaperSources.Result> runChristmas(boolean first) {
+        onlyTheme = null;
+        return runChristmasNow(first);
+    }
+
+    /** An Advent gift's theme: three photos of it from each source now; the first one saved, or null. Blocking. */
+    String runChristmasTheme(String theme) {
+        onlyTheme = theme;
+        firstSaved = null;
+        try {
+            runChristmasNow(true);
+        } finally {
+            onlyTheme = null;
+        }
+        return firstSaved;
+    }
+
+    private String onlyTheme, firstSaved;
+
+    private List<WallpaperSources.Result> runChristmasNow(boolean first) {
         List<WallpaperSources.Result> results = new ArrayList<>();
         if (SyntaxPrefs.get(context).syncFrom() != null) {
             results.add(ArchiveShare.mirror(context));   // the other TV's Christmas photos come with the rest
@@ -161,7 +180,9 @@ final class WallpaperFetcher {
         List<WallpaperSources.Result> results = new ArrayList<>();
         List<String> themes = s.xmasThemes();
         for (String source : s.xmasSources()) {
-          for (String firstTheme : first ? themes : java.util.Collections.singletonList((String) null)) {
+          List<String> loop = onlyTheme != null ? java.util.Collections.singletonList(onlyTheme)
+                  : first ? themes : java.util.Collections.singletonList((String) null);
+          for (String firstTheme : loop) {
             if (Thread.currentThread().isInterrupted()) break;
             String key = "xmas_" + source;
             int perDay = s.xmasPerDay(source);
@@ -169,7 +190,7 @@ final class WallpaperFetcher {
                 results.add(new WallpaperSources.Result(key, 0, 0, perDay, true, false));
                 continue;
             }
-            int left = first ? 2 : remaining(key, perDay);
+            int left = onlyTheme != null ? 3 : first ? 2 : remaining(key, perDay);
             if (left <= 0) {
                 results.add(new WallpaperSources.Result(key, 0, 0, perDay, false, true));
                 continue;
@@ -197,6 +218,7 @@ final class WallpaperFetcher {
                         continue;
                     }
                     added++;
+                    if (firstSaved == null) firstSaved = p.id + ".jpg";
                     WallpaperLibrary.remember(context, true, p.id, p.title, p.credit);
                     if (p.ping != null) {
                         try {

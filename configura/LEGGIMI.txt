@@ -46,13 +46,16 @@ Cosa fa sulla TV
   TV Liberata (solo ora: le app che installerai dopo restano);
 - da' a TV Liberata i permessi che servono: Home, filtro DNS,
   aggiornamenti, screensaver;
+- solo sulle TV Android TV / Google TV (es. Sony): spegne (NON cancella)
+  la Home originale di Google, che altrimenti torna dopo il riavvio, e
+  attiva il servizio tasti di TV Liberata che serve al pulsante Spegni;
 - lascia acceso il debug ADB.
 
 Tornare indietro
 ----------------
 Rilancia il programma e scegli  2  (Annulla tutto e torna come prima):
-riattiva le app disattivate, rimette la Home Amazon e le impostazioni di
-prima. Le app eventualmente disinstallate vanno riscaricate dall'Appstore
+riattiva le app disattivate (anche la Home originale delle Android TV),
+rimette la Home Amazon e le impostazioni di prima. Le app eventualmente disinstallate vanno riscaricate dall'Appstore
 (il programma te ne mostra l'elenco).
 
 Registro
