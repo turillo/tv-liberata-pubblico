@@ -74,6 +74,11 @@ final class HomeAlerts {
             p.edit().putLong("ram", now).apply();
             return "Memoria quasi piena da alcuni minuti (" + SystemStats.bytes(r[1]) + " libera)";
         }
+        // 1.2.0: no internet now (the update check failed for over two minutes): said at once, not after a day.
+        if (NetRetry.offline(c) && SystemAlerts.due(p.getLong("offline", 0), now)) {
+            p.edit().putLong("offline", now).apply();
+            return "Internet non raggiungibile: per ora niente aggiornamenti, sfondi e catalogo. Riprovo da sola ogni minuto · Sistema › Servizi";
+        }
         List<String> failing = ServiceStatus.failingLong(c, now);
         if (!failing.isEmpty() && SystemAlerts.due(p.getLong("service", 0), now)) {
             p.edit().putLong("service", now).apply();

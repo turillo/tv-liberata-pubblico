@@ -347,6 +347,7 @@
     <string name="filter_on">Filter: on</string>
     <string name="filter_off">Filter: off</string>
     <string name="filter_ota">Block Fire OS updates</string>
+    <string name="filter_ota_tv">Block system updates</string>
     <string name="filter_reset">Reset counts</string>
     <string name="filter_starting">starting…</string>
     <string name="filter_counts">%1$d blocked out of %2$d requests</string>
@@ -784,6 +785,14 @@
     <string name="xmas_wait_summary">from 1 December</string>
     <string name="xmas_status_wait">It turns on by itself on 1 December and off on 7 January.</string>
     <string name="xmas_not_yet">Christmas mode turns on by itself from 1 December to 6 January.</string>
+    <string name="xmas_dream_label">Screensaver</string>
+    <string name="xmas_dream">Christmas screensaver</string>
+    <string name="xmas_dream_on">Until 6 January the screensaver shows Christmas markets, lit trees, snowy villages and the fireplace. On 7 January the previous one comes back. Turned off, the previous one comes back at once.</string>
+    <string name="xmas_dream_off">Off for these holidays: the usual screensaver is on. Next December it comes back by itself.</string>
+    <string name="xmas_dream_wait">From 1 December to 6 January the screensaver turns festive by itself.</string>
+    <string name="xmas_dream_credits">Videos: Pixabay (glorydays2012pro, aghyadnajjar, Joe_hackney, Matthias_Groeneveld, adege) · Fireplace: Mount Rainier National Park, NPS, CC BY 3.0</string>
+    <string name="xmas_dream_auto">Christmas (automatic until 6 January)</string>
+    <string name="xmas_dream_preparing">Getting the Christmas videos ready…</string>
     <plurals name="xmas_tile_days">
         <item quantity="one">%1$d day to go</item>
         <item quantity="other">%1$d days to go</item>

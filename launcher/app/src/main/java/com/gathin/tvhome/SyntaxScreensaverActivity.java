@@ -35,7 +35,8 @@ public final class SyntaxScreensaverActivity extends Activity {
         // longer fits, and its names were cut to dots.
         LinearLayout column = SyntaxUi.scrollPage(this, outer);
         column.setClipChildren(false);
-        SyntaxUi.header(this, column, getString(R.string.syntax_screensaver), null);
+        SyntaxUi.header(this, column, getString(R.string.syntax_screensaver),
+                XmasVideos.sceneOn(this) ? getString(R.string.xmas_dream_auto) : null);   // 1.2.0
 
         column.addView(SyntaxUi.label(this, getString(R.string.syntax_mode)));
         LinearLayout modes = SyntaxUi.chipRow(this);

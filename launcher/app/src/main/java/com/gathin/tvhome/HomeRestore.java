@@ -70,7 +70,13 @@ public final class HomeRestore extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        // 1.1.9: a set-up that never confirmed the new Home puts the TV's own Home back first.
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+            HomeWatch.onBoot(context);
+            NetRetry.start(context, true);   // 1.2.0: right after a boot the internet may need a few minutes
+        }
         restore(context);
+        XmasVideos.tick(context, true);   // 1.2.0: the Christmas screensaver's season and videos
         FilterSettings.resume(context);   // the DNS filter, both editions, if it was on
         Updater.schedule(context);        // the liberata's night update check
         String action = intent.getAction();

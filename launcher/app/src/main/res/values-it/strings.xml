@@ -260,6 +260,7 @@
     <string name="filter_on">Filtro: acceso</string>
     <string name="filter_off">Filtro: spento</string>
     <string name="filter_ota">Blocca aggiornamenti Fire OS</string>
+    <string name="filter_ota_tv">Blocca aggiornamenti di sistema</string>
     <string name="filter_reset">Azzera conteggi</string>
     <string name="filter_starting">in avvio…</string>
     <string name="filter_counts">%1$d bloccate su %2$d richieste</string>
@@ -660,6 +661,14 @@
     <string name="xmas_wait_summary">dal 1 dicembre</string>
     <string name="xmas_status_wait">Si accende da sola il 1 dicembre e si spegne il 7 gennaio.</string>
     <string name="xmas_not_yet">La modalità Natale si accende da sola dal 1 dicembre al 6 gennaio.</string>
+    <string name="xmas_dream_label">Screensaver</string>
+    <string name="xmas_dream">Screensaver di Natale</string>
+    <string name="xmas_dream_on">Fino al 6 gennaio lo screensaver mostra mercatini, alberi illuminati, borghi innevati e il camino. Il 7 gennaio torna quello di prima. Se lo spegni, torna subito quello di prima.</string>
+    <string name="xmas_dream_off">Spento per queste feste: c\'è lo screensaver di sempre. Il prossimo dicembre si riaccende da solo.</string>
+    <string name="xmas_dream_wait">Dal 1 dicembre al 6 gennaio lo screensaver diventa natalizio da solo.</string>
+    <string name="xmas_dream_credits">Video: Pixabay (glorydays2012pro, aghyadnajjar, Joe_hackney, Matthias_Groeneveld, adege) · Camino: Mount Rainier National Park, NPS, CC BY 3.0</string>
+    <string name="xmas_dream_auto">Natale (automatico fino al 6 gennaio)</string>
+    <string name="xmas_dream_preparing">Sto preparando i video di Natale…</string>
     <plurals name="xmas_tile_days">
         <item quantity="one">manca %1$d giorno</item>
         <item quantity="other">mancano %1$d giorni</item>

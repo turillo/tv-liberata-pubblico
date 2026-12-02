@@ -26,7 +26,7 @@ public final class FilterReceiver extends BroadcastReceiver {
             }
             FilterSettings.set(c, on);
         }
-        setResultData("filtro " + (FilterSettings.on(c) ? "acceso" : "spento") + ", aggiornamenti Fire OS "
+        setResultData("filtro " + (FilterSettings.on(c) ? "acceso" : "spento") + ", aggiornamenti " + (Device.isFireOs() ? "Fire OS " : "di sistema ")
                 + (FilterSettings.ota(c) ? "bloccati" : "permessi"));
     }
 }

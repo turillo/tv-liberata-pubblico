@@ -891,6 +891,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         Updater.maybeOffer(this);   // TV Liberata: a new release, at most one check a day
         if (!news) Cartolina.askOnce(this);   // 1.1.0: once, for a TV that had TV Liberata already
         Cartolina.tick(this);   // a message waiting (after an update, or no network last time)
+        XmasVideos.tick(this, false);
+        NetRetry.start(this, false);   // 1.2.0: the last download failed: every minute for a quarter of an hour   // 1.2.0: the Christmas screensaver (season, videos), at most every half hour
         MenuBackdrop.prepareAsync(this);   // the settings' photo background, made now so a menu never waits for it
         SyntaxSettings syntax = SyntaxPrefs.get(this);
         kitchen = Edition.profiles() && syntax.kitchen();

@@ -1,5 +1,9 @@
 # Novità di TV Liberata
 
+## 1.2.0 — dicembre 2026
+- Per le feste lo screensaver diventa natalizio: mercatini, alberi illuminati, borghi innevati e un camino scoppiettante. Dal 7 gennaio torna quello di sempre. Si spegne in Impostazioni > Natale.
+- Pronta per la nuova app TV Liberata · Telefono: se la configurazione dal telefono si interrompe a metà, la TV rimette da sola la sua Home originale.
+
 ## 1.1.8 — dicembre 2026
 - TV Android (es. Sony): con il filtro acceso la TV riprende di nuovo l'ora da internet. Senza l'ora giusta non scaricava aggiornamenti, sfondi e catalogo.
 

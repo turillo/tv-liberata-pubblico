@@ -33,6 +33,9 @@ public final class XmasDate extends BroadcastReceiver {
             }
         }
         java.time.LocalDate today = s.xmasToday();
+        // 1.2.0: the Christmas screensaver follows the simulated date at once (30/11, 1/12, 6/1, 7/1).
+        XmasVideos.settingsNow(c);
+        XmasVideos.tick(c, true);
         Advent advent = AdventPrefs.get(c);
         // 1.1.7, the owner's tests: --ez azzera true (a new calendar), --ei apri N (box N; 99: all open to the date),
         // --es passaggio comet|sleigh (it flies at Home's next return).
@@ -51,6 +54,9 @@ public final class XmasDate extends BroadcastReceiver {
                 + advent.waiting(today).size() + " da aprire"
                 + (Advent.tileVisible(today) ? ", riquadro Avvento visibile" : ", riquadro Avvento nascosto") + (s.christmas() ? ", Natale attivo" : ", Natale spento")
                 + (Christmas.tileVisible(today) ? ", riquadro visibile" : ", riquadro nascosto")
-                + ", riga: " + ChristmasHome.lineFor(c, today));
+                + ", riga: " + ChristmasHome.lineFor(c, today)
+                + ", screensaver di Natale: " + (XmasVideos.sceneOn(c) ? "attivo" : "spento")
+                + " (" + android.provider.Settings.Secure.getString(c.getContentResolver(), "screensaver_components") + ")"
+                + ", video: " + XmasVideos.local(c).size() + "/" + XmasVideos.list(c).size());
     }
 }

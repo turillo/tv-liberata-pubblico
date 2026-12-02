@@ -148,5 +148,7 @@ PC usa le liste per modello di [cleanyourtv](https://github.com/Gathin23/cleanyo
 [CleanMyTV](https://github.com/wingedpanther/cleanmytv) (wingedpanther, MIT), con codice proprio. Il carattere
 Outfit è distribuito con la SIL Open Font License 1.1 ([launcher/FONT-LICENSE-OFL.txt](launcher/FONT-LICENSE-OFL.txt)).
 Foto: Bing (© dei rispettivi autori, uso come sfondo personale) e Wikimedia Commons (autore e licenza mostrati
-sotto ogni foto). Meteo: Open-Meteo (CC BY 4.0). Immagini: NASA, ESA/Webb, ESA/Hubble, EUMETSAT.
+sotto ogni foto). Video stagionali dello screensaver: Pixabay (Pixabay Content License; autori glorydays2012pro,
+aghyadnajjar, Joe_hackney, Matthias_Groeneveld, adege) e Mount Rainier National Park, NPS (camino, CC BY 3.0,
+ricodificato). Meteo: Open-Meteo (CC BY 4.0). Immagini: NASA, ESA/Webb, ESA/Hubble, EUMETSAT.
 "Fire TV" e "Firestick" sono marchi di Amazon; questo progetto non è affiliato ad Amazon.

@@ -173,6 +173,14 @@
         </receiver>
         <activity android:name=".SyntaxFilterActivity" android:exported="false"
             android:taskAffinity="com.gathin.tvhome.syntax" android:screenOrientation="landscape" />
+        <!-- 1.1.9: the Home guardian, armed and confirmed by the phone app or the PC program (adb shell only). -->
+        <receiver android:name=".HomeWatch" android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.HOME_WATCH" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".HomeWatch$Timeout" android:exported="false" />
         <!-- TV Liberata: Home's service back on after boot or an update of this app (HomeRestore). -->
         <receiver android:name=".HomeRestore" android:exported="true">
             <intent-filter>

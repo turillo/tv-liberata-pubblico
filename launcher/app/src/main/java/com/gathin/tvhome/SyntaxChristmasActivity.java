@@ -17,7 +17,7 @@ import java.util.Map;
  */
 public final class SyntaxChristmasActivity extends Activity {
 
-    private TextView master, wallpapers, status;
+    private TextView master, wallpapers, status, dream, dreamStatus;
     private final Map<String, TextView> switches = new LinkedHashMap<>();
 
     @Override
@@ -40,6 +40,24 @@ public final class SyntaxChristmasActivity extends Activity {
         SyntaxUi.addChip(top, master);
         SyntaxUi.toggle(master);
         column.addView(top);
+
+        // 1.2.0: the Christmas screensaver, its own switch (on by default, also with the mode off).
+        column.addView(SyntaxUi.label(this, getString(R.string.xmas_dream_label)));
+        LinearLayout dreamRow = SyntaxUi.chipRow(this);
+        dream = SyntaxUi.chip(this, getString(R.string.xmas_dream));
+        dream.setOnClickListener(v -> {
+            SyntaxSettings s = SyntaxPrefs.get(this);
+            s.setXmasDreamOn(!s.xmasDreamOn());
+            XmasVideos.settingsNow(this);   // off: the saved screensaver goes back at once
+            XmasVideos.tick(this, true);
+            refresh();
+        });
+        SyntaxUi.addChip(dreamRow, dream);
+        SyntaxUi.toggle(dream);
+        column.addView(dreamRow);
+        dreamStatus = SyntaxUi.text(this, 14, R.string.font_light, SyntaxUi.MUTED);
+        dreamStatus.setPadding(0, SyntaxUi.dp(this, 8), 0, SyntaxUi.dp(this, 6));
+        column.addView(dreamStatus);
 
         column.addView(SyntaxUi.label(this, getString(R.string.xmas_home)));
         LinearLayout home = SyntaxUi.chipRow(this);
@@ -195,6 +213,14 @@ public final class SyntaxChristmasActivity extends Activity {
             int chosen = advent.on(e.getKey()) ? advent.choice(e.getKey(), fallback) : fallback;
             for (int i = 0; i < e.getValue().length; i++) e.getValue()[i].setSelected(i == chosen);
         }
+        boolean d = s.xmasDreamOn();
+        dream.setSelected(d);
+        dream.setText((d ? "✓ " : "") + getString(R.string.xmas_dream));
+        String line = !Christmas.inSeason(today) ? getString(R.string.xmas_dream_wait)
+                : d ? getString(R.string.xmas_dream_on) : getString(R.string.xmas_dream_off);
+        String videos = XmasVideos.status(this);
+        if (d && !videos.isEmpty()) line += "\n" + videos;
+        dreamStatus.setText(line + "\n" + getString(R.string.xmas_dream_credits));
         if (!Christmas.inSeason(today)) status.setText(R.string.xmas_status_wait);
         else status.setText(on ? getString(R.string.xmas_status_on, ChristmasHome.lineFor(this, today))
                 : getString(R.string.xmas_status_off));

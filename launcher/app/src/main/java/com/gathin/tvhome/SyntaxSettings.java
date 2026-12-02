@@ -541,7 +541,8 @@ final class SyntaxSettings {
             XMAS_COUNTDOWN = "xmas_countdown", XMAS_DOCK = "xmas_dock", XMAS_SNOW_DREAM = "xmas_snow_dream",
             KEY_XMAS_SCENES = "xmas_scenes", KEY_XMAS_ONLY = "xmas_only", KEY_XMAS_WALLPAPER = "xmas_wallpaper_minutes",
             KEY_XMAS_SOURCES = "xmas_sources", KEY_XMAS_THEMES = "xmas_themes",
-            KEY_XMAS_OFF = "xmas_off_season", KEY_XMAS_TEST_DATE = "xmas_test_date";
+            KEY_XMAS_OFF = "xmas_off_season", KEY_XMAS_TEST_DATE = "xmas_test_date",
+            KEY_XMAS_DREAM_OFF = "xmas_dream_off_season";
 
     /** Rome's date: the mode's season follows the Italian calendar wherever the TV's clock zone is set. */
     static final java.time.ZoneId ROME = java.time.ZoneId.of("Europe/Rome");
@@ -653,6 +654,19 @@ final class SyntaxSettings {
         if (!Christmas.inSeason(d)) return false;
         store.put(KEY_XMAS_OFF, on ? "" : String.valueOf(Christmas.season(d)));
         return true;
+    }
+
+    /**
+     * 1.2.0, "Screensaver di Natale": on by itself every season, on its own (not tied to the Christmas mode's master).
+     * Turned off by hand, it stays off until the end of that season only.
+     */
+    boolean xmasDreamOn() {
+        java.time.LocalDate d = xmasToday();
+        return !String.valueOf(Christmas.season(d)).equals(store.get(KEY_XMAS_DREAM_OFF));
+    }
+
+    void setXmasDreamOn(boolean on) {
+        store.put(KEY_XMAS_DREAM_OFF, on ? "" : String.valueOf(Christmas.season(xmasToday())));
     }
 
     /** An element's own switch (on by default, so the master turns everything on). */

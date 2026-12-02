@@ -155,7 +155,7 @@ public final class SyntaxFilterActivity extends Activity {
         onChip.setText(getString(on ? R.string.filter_on : R.string.filter_off));
         boolean ota = FilterSettings.ota(this);
         otaChip.setSelected(ota);
-        otaChip.setText((ota ? "✓ " : "") + getString(R.string.filter_ota));
+        otaChip.setText((ota ? "✓ " : "") + getString(Device.isFireOs() ? R.string.filter_ota : R.string.filter_ota_tv));
 
         SharedPreferences p = FilterSettings.prefs(this);
         long blocked = p.getLong("blocked", 0), total = p.getLong("total", 0), since = p.getLong("since", 0);

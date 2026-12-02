@@ -43,6 +43,9 @@ final class DreamStage {
         // Syntax TV's "try this scene": once, then back to the rotation.
         String asked = ClockDream.tryScene;
         ClockDream.tryScene = null;
+        // 1.2.0: in the season, the Christmas videos (once their list is on the TV), unless a scene was asked for.
+        XmasVideos.tick(context, false);
+        if (XmasVideos.sceneOn(context) && !XmasVideos.list(context).isEmpty()) name = XmasDream.SCENE;
         if (asked != null) name = asked;
         View content;
         FrameLayout xmasRoot = Christmas.SCENES.contains(name) ? new FrameLayout(context) : null;
@@ -50,6 +53,10 @@ final class DreamStage {
         if (xmas != null) {
             content = xmasRoot;
             scene = xmas;
+        } else if (XmasDream.SCENE.equals(name)) {
+            FrameLayout frame = new FrameLayout(context);
+            content = frame;
+            scene = new XmasVideoScene(context, frame);
         } else if (Config.SCENE_ISS.equals(name)) {
             IssView view = new IssView(context);
             content = view;
@@ -85,7 +92,7 @@ final class DreamStage {
         root.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         // Christmas mode: snow over the scene too (the snowy Christmas scenes have their own).
-        if (settings.xmas(SyntaxSettings.XMAS_SNOW_DREAM) && !ChristmasScenes.hasSnow(name)) {
+        if (settings.xmas(SyntaxSettings.XMAS_SNOW_DREAM) && !ChristmasScenes.hasSnow(name) && !XmasDream.SCENE.equals(name)) {
             snow = new SnowView(context, 60, 1.2f);
             root.addView(snow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
