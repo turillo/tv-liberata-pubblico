@@ -852,6 +852,15 @@ function HomePredefinita {
 # e non InputKeyService: con le impostazioni di base intercetta solo il tasto "Tutte le app" (che la Sony non ha),
 # mentre InputKeyService si prenderebbe il tasto Ingressi del telecomando. Le copie della vecchia app vanno via.
 $TastiTv = "$Pkg/com.gathin.tvhome.HomeKeyService"
+# Stato del servizio tasti: 'legato' (attivo e collegato), 'abilitato' (acceso nelle impostazioni ma Android non
+# l'ha ancora collegato: succede sulla Sony, si collega al primo uso o al riavvio e Spegni funziona), 'spento'.
+function StatoTasti {
+    if ((Sh 'dumpsys accessibility') -match 'HomeKeyService') { return 'legato' }
+    $lista = Sh 'settings get secure enabled_accessibility_services'
+    $on = Sh 'settings get secure accessibility_enabled'
+    if (($lista -split ':') -contains $TastiTv -and $on -eq '1') { return 'abilitato' }
+    return 'spento'
+}
 function ServiziConTasti([string]$lista) {
     $l = if ($lista -eq 'null' -or -not $lista) { @() } else { @($lista -split ':' | Where-Object { $_ }) }
     $l = @($l | Where-Object { $_ -ne $TastiTv -and $_ -notmatch '^com\.gathin\.tvhome/' })
@@ -1213,9 +1222,9 @@ function Configura {
         Fai 'settings put secure accessibility_enabled 1' | Out-Null
         if ($Prova) { Chiudi $v 'prova' 'DarkGreen'; Nota "servizi: $nuova" }
         else {
-            $legato = $false
-            for ($i = 0; $i -lt 10; $i++) { if ((Sh 'dumpsys accessibility') -match 'HomeKeyService') { $legato = $true; break }; Gira 1000 }
-            if ($legato) { Chiudi $v; [void]$Fatto.Add('servizio tasti attivo (Spegni)') }
+            $st = 'spento'
+            for ($i = 0; $i -lt 15; $i++) { $st = StatoTasti; if ($st -eq 'legato') { break }; Gira 1000 }
+            if ($st -ne 'spento') { Chiudi $v; [void]$Fatto.Add('servizio tasti attivo (Spegni)') }
             else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo: il pulsante Spegni non funzionera''' }
         }
     }
@@ -1280,7 +1289,7 @@ function Configura {
         if ((Sh 'dumpsys accessibility') -match 'FireHomeGuard|Home Fire TV') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio Home non attivo' }
     } else {
         $v = Voce 'controllo il servizio tasti'
-        if ((Sh 'dumpsys accessibility') -match 'HomeKeyService') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo dopo il riavvio' }
+        if ((StatoTasti) -ne 'spento') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo dopo il riavvio' }
     }
     $v = Voce 'foto della Home e TV ricordata'
     Anteprima $dir
@@ -1398,7 +1407,7 @@ function Controlla {
         if ((HomePredefinita) -eq $Pkg) { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') }
         else { Fai "cmd package set-home-activity $Pkg/com.gathin.tvhome.MainActivity" | Out-Null; Chiudi $v $(if ($Prova) { 'prova' } else { 'rimessa' }) 'Yellow'; Avviso 'la Home non era TV Liberata: rimessa' }
         $v = Voce 'servizio tasti'
-        if ((Sh 'dumpsys accessibility') -match 'HomeKeyService') { Chiudi $v }
+        if ((StatoTasti) -ne 'spento') { Chiudi $v }
         else { Fai "settings put secure enabled_accessibility_services $(ServiziConTasti (Sh 'settings get secure enabled_accessibility_services'))" | Out-Null; Chiudi $v $(if ($Prova) { 'prova' } else { 'riattivato' }) 'Yellow' }
     }
     ProssimoPasso
