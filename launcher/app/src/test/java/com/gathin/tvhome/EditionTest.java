@@ -31,7 +31,7 @@ public class EditionTest {
         assertEquals(Features.SPACE_SCENES, scene);
         assertTrue(geo && github && lists);
         assertEquals("com.gathin.tvhome.liberata", BuildConfig.APPLICATION_ID);
-        assertTrue(BuildConfig.VERSION_NAME.matches("1\\.[0-2]\\..*"));   // 1.0.x to 1.2.x: the same features
+        assertTrue(BuildConfig.VERSION_NAME.matches("1\\.[0-3]\\..*"));   // 1.0.x to 1.3.x: the same features
         assertFalse(BuildConfig.UPDATE_REPO.isEmpty());
     }
 }

@@ -62,6 +62,9 @@ final class HomeAlerts {
     private String next(Context c) {
         long[] r = SystemProbe.ram(c);
         ram.add(r[1], r[0]);
+        // 1.3.0: the friends' VPN fell back to the filter: said once, whatever the alerts switch.
+        String vpn = FriendVpn.takeAlert(c);
+        if (vpn != null) return vpn;
         if (!SyntaxPrefs.get(c).systemAlerts()) return null;
         long now = System.currentTimeMillis();
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

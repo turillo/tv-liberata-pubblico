@@ -951,4 +951,26 @@
         <item>Fir green</item>
         <item>Night blue</item>
     </string-array>
+
+    <!-- 1.3.0: the friends of Syntax (shown only on an unlocked TV) and the cartolina's note. -->
+    <string name="cartolina_friends_note">The postcard also brings the features kept for Syntax\'s friends.</string>
+    <string name="friend_title">Friend of Syntax</string>
+    <string name="friend_popup">You are a friend of Syntax: you have the Proton VPN on Home and more apps in the catalogue.</string>
+    <string name="friend_popup_novpn">You are a friend of Syntax: you have more apps in the catalogue.</string>
+    <string name="friend_vpn_title">Proton VPN</string>
+    <string name="friend_vpn_button">VPN</string>
+    <string name="friend_vpn_button_on">VPN on</string>
+    <string name="friend_vpn_button_off">VPN off</string>
+    <string name="friend_vpn_up">connected · VPN on: ads blocked by Proton NetShield</string>
+    <string name="friend_vpn_up_malware">connected · Proton NetShield blocks malware</string>
+    <string name="friend_vpn_up_plain">connected · Proton\'s DNS (NetShield off)</string>
+    <string name="friend_vpn_connecting">connecting…</string>
+    <string name="friend_vpn_retrying">not answering, trying again (%1$d of %2$d)</string>
+    <string name="friend_vpn_no_network">no network: waiting</string>
+    <string name="friend_vpn_off">off · TV Liberata\'s filter is on</string>
+    <string name="friend_vpn_gave_up">Proton VPN off: it could not connect. TV Liberata\'s filter is back.</string>
+    <string name="friend_vpn_filter_paused">Paused: VPN on, ads blocked by Proton NetShield</string>
+    <string name="filter_paused_other">Paused: another VPN is on</string>
+    <string name="tile_friend_vpn_on">Proton VPN on</string>
+    <string name="friend_vpn_credit">WireGuard® is a registered trademark of Jason A. Donenfeld. wireguard-android library, Apache 2.0.</string>
 </resources>

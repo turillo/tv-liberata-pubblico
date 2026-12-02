@@ -411,7 +411,8 @@ public final class SyntaxActivity extends Activity {
                 : s.homeTicker() ? getString(R.string.tile_news_home) : getString(R.string.tile_news_dream);
         String theme = Theme.styleName(this, Theme.savedStyle(this)) + " · " + SyntaxThemeActivity.colorName(this, Theme.color(this));
         String xmas = xmasStatus(s);
-        String system = getString(FilterSettings.on(this) ? R.string.tile_filter_on : R.string.tile_filter_off) + " · "
+        String system = (DnsVpnService.vpnRunning() ? getString(R.string.tile_friend_vpn_on)   // 1.3.0: only on a friend's TV
+                : getString(FilterSettings.on(this) ? R.string.tile_filter_on : R.string.tile_filter_off)) + " · "
                 + getString(Updater.newerKnown(this) ? R.string.tile_update_available : R.string.tile_up_to_date);
         int minutes = s.wallpaperMinutes();
         for (int i = 0; i < kinds.size(); i++) {

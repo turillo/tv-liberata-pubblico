@@ -81,6 +81,9 @@ final class Cartolina {
         }
         e.apply();
         send(c);
+        // 1.3.0: off, the friends' state goes at once; on, it is asked at Home's next return.
+        if (!yes) Friend.lock(c, "cartolina spenta");
+        else Friend.prefs(c).edit().putLong("tentato", 0).apply();
     }
 
     /** Asks once (Home, for a TV that had TV Liberata before 1.1.0); the focus starts on "Sì". */
@@ -211,7 +214,7 @@ final class Cartolina {
      * POST to the Apps Script web app. Google answers a POST with a redirect to the script's output: that is read with
      * a GET (the message is already stored by then).
      */
-    private static String post(String url, String body) throws IOException {
+    static String post(String url, String body) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15_000);
         c.setReadTimeout(30_000);

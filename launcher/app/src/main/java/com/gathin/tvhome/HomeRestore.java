@@ -74,6 +74,7 @@ public final class HomeRestore extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             HomeWatch.onBoot(context);
             NetRetry.start(context, true);   // 1.2.0: right after a boot the internet may need a few minutes
+            Friend.check(context, true);   // 1.3.0: the friends' state at every boot (cartolina on only)
         }
         restore(context);
         XmasVideos.tick(context, true);   // 1.2.0: the Christmas screensaver's season and videos

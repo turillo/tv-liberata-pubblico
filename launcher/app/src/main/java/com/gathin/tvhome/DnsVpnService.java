@@ -41,6 +41,10 @@ import java.util.concurrent.Executors;
  * traffic enters the tunnel, so streaming is untouched. Lists: the bundled base and OTA lists (dumbtv's), HaGeZi's
  * Amazon native tracker list refreshed weekly, and the exceptions set in Impostazioni TV Liberata, Sistema, Filtro.
  * Started by FilterSettings (the switch), at boot (HomeRestore's boot broadcast) and by Android's always-on VPN.
+ * <p>
+ * 1.3.0: the same service carries the friends' WireGuard tunnel (Friend, FriendVpn, Wg) instead of the filter while
+ * that VPN is on: one VPN at a time. Then all traffic goes through the tunnel, the DNS is the configuration's (Proton
+ * NetShield) and the filter pauses; with the VPN off the filter comes back by itself.
  */
 public final class DnsVpnService extends VpnService {
 
@@ -58,6 +62,18 @@ public final class DnsVpnService extends VpnService {
             "api.github.com", "release-assets.githubusercontent.com"));
 
     private static volatile DnsVpnService running;
+    /** 1.3.0: what the service runs now: nothing, the DNS filter or the friends' WireGuard tunnel. */
+    static final int NONE = 0, FILTER = 1, VPN = 2;
+    private static volatile int mode = NONE;
+    static final String ACTION_SYNC = "com.gathin.tvhome.DNS_SYNC";
+    private int wg = -1;   // wireguard-go's handle, -1: no tunnel
+    private String wgConf;   // the configuration the tunnel runs with (never logged)
+    private long wgStarted;
+    private boolean retryPending;
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final java.util.concurrent.ScheduledExecutorService watch =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+    private java.util.concurrent.ScheduledFuture<?> watching;
     private ParcelFileDescriptor tun;
     private Thread reader;
     private final ExecutorService forward = Executors.newFixedThreadPool(4);
@@ -68,21 +84,183 @@ public final class DnsVpnService extends VpnService {
     private final LinkedHashMap<String, Integer> top = new LinkedHashMap<>();
     private final List<String> recent = new ArrayList<>();
 
+    /** The DNS filter runs (not the friends' VPN). */
     static boolean isRunning() {
-        return running != null;
+        return running != null && mode == FILTER;
+    }
+
+    /** 1.3.0: the friends' WireGuard tunnel runs. */
+    static boolean vpnRunning() {
+        return running != null && mode == VPN;
+    }
+
+    /** 1.3.0: the service follows the settings (the friends' VPN, else the filter, else nothing). Never throws. */
+    static void sync(Context c) {
+        try {
+            if (!FriendVpn.wanted(c) && !FilterSettings.on(c) && running == null) return;
+            if (FilterSettings.consent(c) != null) return;   // no VPN consent: nothing can start
+            c.startService(new Intent(c, DnsVpnService.class).setAction(ACTION_SYNC));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "VPN service not reached: " + e.getMessage());
+        }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         PowerOnOpen.listen(this);   // "Apri TV Liberata all'accensione" needs a living process: this one
-        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-            stop();
-            stopSelf();
-            return START_NOT_STICKY;
-        }
-        if (tun == null) start();
-        return START_STICKY;
+        apply();   // ACTION_STOP (the filter's switch off), ACTION_SYNC and Android's own start alike
+        return running == null && !retryPending ? START_NOT_STICKY : START_STICKY;
     }
+
+    /** What should run, from the settings; switched over when it is not what runs. */
+    private synchronized void apply() {
+        int want = FriendVpn.wanted(this) ? VPN : FilterSettings.on(this) ? FILTER : NONE;
+        if (want == mode && running == this
+                && (want != VPN || java.util.Objects.equals(wgConf, Friend.vpnConf(this)))) return;
+        stop();
+        if (want == VPN) {
+            if (startWg()) return;
+            boolean last = FriendVpn.failed(this);
+            Log.w(TAG, "VPN not started" + (last ? ", back to the filter" : ", again in a minute"));
+            if (!last) retryLater();
+            want = FilterSettings.on(this) ? FILTER : NONE;
+        }
+        if (want == FILTER) start();
+        if (running == null && !retryPending) stopSelf();
+    }
+
+    private void retryLater() {
+        retryPending = true;
+        main.postDelayed(() -> {
+            retryPending = false;
+            apply();
+        }, 60_000);
+    }
+
+    // ---- the friends' WireGuard tunnel (1.3.0) -------------------------------------------------------------
+
+    /** Brings the tunnel up from the stored configuration; false when it cannot (counted as a failure). */
+    private boolean startWg() {
+        String conf = Friend.vpnConf(this);
+        if (conf == null) return false;
+        ParcelFileDescriptor fd = null;
+        try {
+            com.wireguard.config.Config cfg = com.wireguard.config.Config.parse(
+                    new java.io.BufferedReader(new java.io.StringReader(conf)));
+            com.wireguard.config.Interface in = cfg.getInterface();
+            Builder b = new Builder().setSession(getString(R.string.friend_vpn_title))
+                    .setMtu(in.getMtu().orElse(1280)).setBlocking(true);
+            for (com.wireguard.config.InetNetwork a : in.getAddresses()) b.addAddress(a.getAddress(), a.getMask());
+            for (InetAddress d : in.getDnsServers()) {
+                b.addDnsServer(d);
+                b.addRoute(d, d instanceof Inet4Address ? 32 : 128);   // Proton's DNS (10.2.0.1) always in the tunnel
+            }
+            // The home network stays outside (router, the other TVs, casting, NAS): IPv4 routes minus the local ranges.
+            for (com.wireguard.config.Peer p : cfg.getPeers()) {
+                for (com.wireguard.config.InetNetwork r : p.getAllowedIps()) {
+                    if (r.getAddress() instanceof Inet4Address) {
+                        for (String part : WgConf.withoutLocal(r.getAddress().getHostAddress() + "/" + r.getMask())) {
+                            String[] x = part.split("/");
+                            b.addRoute(x[0], Integer.parseInt(x[1]));
+                        }
+                    } else {
+                        b.addRoute(r.getAddress(), r.getMask());
+                    }
+                }
+            }
+            if (!Device.isFireOs()) b.allowBypass();   // the clock's own lookup, as for the filter (1.1.8)
+            fd = b.establish();
+            if (fd == null) return false;
+            int h = Wg.turnOn(this, "tvliberata", fd.detachFd(), cfg.toWgUserspaceString());
+            fd = null;   // wireguard-go owns it now
+            if (h < 0) return false;
+            wg = h;
+            wgConf = conf;
+            wgStarted = System.currentTimeMillis();
+            int v4 = Wg.socket(h, false), v6 = Wg.socket(h, true);
+            if (v4 >= 0) protect(v4);
+            if (v6 >= 0) protect(v6);
+            running = this;
+            mode = VPN;
+            FriendVpn.state(this, FriendVpn.CONNECTING);
+            watching = watch.scheduleWithFixedDelay(this::health, 20, 60, java.util.concurrent.TimeUnit.SECONDS);
+            Log.i(TAG, "friends' VPN on");
+            return true;
+        } catch (Exception e) {
+            // never the message: it may quote the configuration
+            Log.w(TAG, "VPN tunnel failed: " + e.getClass().getSimpleName());
+            return false;
+        } finally {
+            if (fd != null) try {
+                fd.close();
+            } catch (IOException ignored) {
+                // closed
+            }
+        }
+    }
+
+    /**
+     * Once a minute while the tunnel runs: a recent handshake means it works; otherwise a connection through it.
+     * When that fails but the network under it works, the tunnel is broken: started again, and after 3 failures the
+     * VPN goes off and the filter comes back. Without any network nothing is counted.
+     */
+    private void health() {
+        int h = wg;
+        if (h < 0 || mode != VPN) return;
+        long now = System.currentTimeMillis();
+        long hs = Wg.lastHandshake(h);
+        if (hs > 0 && now / 1000 - hs < 150) {
+            FriendVpn.ok(this);
+            return;
+        }
+        if (reaches(false)) {
+            FriendVpn.ok(this);
+            return;
+        }
+        if (now - wgStarted < 15_000) return;
+        if (!reaches(true)) {
+            FriendVpn.state(this, FriendVpn.NO_NETWORK);
+            return;
+        }
+        boolean last = FriendVpn.failed(this);
+        Log.w(TAG, "VPN tunnel not answering" + (last ? ", back to the filter" : ", restarting it"));
+        main.post(() -> {
+            stop();
+            apply();
+        });
+    }
+
+    /** A TCP connection to a public resolver: through the tunnel, or ({@code outside}) around it. */
+    private boolean reaches(boolean outside) {
+        for (String ip : new String[]{"1.1.1.1", "9.9.9.9"}) {
+            try (java.net.Socket s = new java.net.Socket()) {
+                if (outside && !protect(s)) continue;
+                s.connect(new java.net.InetSocketAddress(InetAddress.getByName(ip), 443), 6000);
+                return true;
+            } catch (IOException | RuntimeException ignored) {
+                // next
+            }
+        }
+        return false;
+    }
+
+    /** Another app's VPN is up (Proton VPN and the like): the filter waits, paused, instead of taking it over. */
+    static boolean otherVpn(Context c) {
+        if (running != null) return false;
+        try {
+            ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+            if (cm == null) return false;
+            for (Network n : cm.getAllNetworks()) {
+                android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                if (nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)) return true;
+            }
+        } catch (RuntimeException ignored) {
+            // none seen
+        }
+        return false;
+    }
+
+    // ---- the DNS filter ------------------------------------------------------------------------------------
 
     private void start() {
         upstream = upstreamServers(this);
@@ -106,10 +284,10 @@ public final class DnsVpnService extends VpnService {
         }
         if (tun == null) {
             Log.w(TAG, "VPN not allowed yet: consent missing");
-            stopSelf();
             return;
         }
         running = this;
+        mode = FILTER;
         reader = new Thread(this::loop, "dns-filter");
         reader.start();
         Log.i(TAG, "filter on: " + filter.size() + " domains, upstream " + Arrays.toString(upstream));
@@ -166,8 +344,18 @@ public final class DnsVpnService extends VpnService {
         }
     }
 
-    private void stop() {
+    private synchronized void stop() {
+        if (watching != null) watching.cancel(false);
+        watching = null;
+        if (wg >= 0) {
+            Wg.turnOff(wg);   // closes the tun it owns
+            wg = -1;
+            wgConf = null;
+        }
+        boolean wasFilter = mode == FILTER && running == this;
         running = null;
+        mode = NONE;
+        if (!wasFilter && tun == null) return;
         if (reader != null) reader.interrupt();
         try {
             if (tun != null) tun.close();
@@ -180,8 +368,10 @@ public final class DnsVpnService extends VpnService {
 
     @Override
     public void onRevoke() {
-        // Another VPN took over, or the user withdrew the consent: the switch goes off.
-        FilterSettings.prefs(this).edit().putBoolean(FilterSettings.KEY_ON, false).apply();
+        // 1.3.0: another VPN took over (Proton VPN, say): the filter and the friends' VPN pause with their switches
+        // as they are, and come back at Home's next return once that VPN is off (FilterSettings.resume).
+        main.removeCallbacksAndMessages(null);
+        retryPending = false;
         stop();
         super.onRevoke();
     }
@@ -189,8 +379,10 @@ public final class DnsVpnService extends VpnService {
     @Override
     public void onDestroy() {
         PowerOnOpen.stop(this);
+        main.removeCallbacksAndMessages(null);
         stop();
         forward.shutdownNow();
+        watch.shutdownNow();
         super.onDestroy();
     }
 

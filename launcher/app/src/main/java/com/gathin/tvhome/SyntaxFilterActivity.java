@@ -160,7 +160,10 @@ public final class SyntaxFilterActivity extends Activity {
         SharedPreferences p = FilterSettings.prefs(this);
         long blocked = p.getLong("blocked", 0), total = p.getLong("total", 0), since = p.getLong("since", 0);
         StringBuilder s = new StringBuilder();
-        s.append(on && !DnsVpnService.isRunning() ? getString(R.string.filter_starting) + " · " : "");
+        // 1.3.0: paused while a VPN runs (the friends' one, or another app's such as Proton VPN).
+        if (DnsVpnService.vpnRunning()) s.append(getString(R.string.friend_vpn_filter_paused)).append(" · ");
+        else if (on && !DnsVpnService.isRunning() && DnsVpnService.otherVpn(this)) s.append(getString(R.string.filter_paused_other)).append(" · ");
+        else s.append(on && !DnsVpnService.isRunning() ? getString(R.string.filter_starting) + " · " : "");
         s.append(getString(R.string.filter_counts, blocked, total));
         if (since > 0) s.append(" · ").append(getString(R.string.filter_since, DateFormat.getDateInstance().format(new Date(since))));
         long listed = p.getLong("lists_updated", 0);

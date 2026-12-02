@@ -73,8 +73,8 @@ public final class SyntaxCatalogActivity extends Activity {
         if (isFinishing()) return;
         String platform = Device.isFireOs() ? "fireos" : "androidtv";
         Map<String, List<Catalog.App>> byCategory = new LinkedHashMap<>();
-        for (Catalog.App a : all) {
-            if (!a.on(platform)) continue;
+        // 1.3.0: the friends' apps only on an unlocked TV (an installed one stays installed, just not listed).
+        for (Catalog.App a : Catalog.visible(all, platform, Friend.unlocked(this))) {
             String cat = a.category == null ? getString(R.string.catalog_other) : a.category;
             byCategory.computeIfAbsent(cat, k -> new ArrayList<>()).add(a);
         }
@@ -90,7 +90,9 @@ public final class SyntaxCatalogActivity extends Activity {
                 chip.setOnClickListener(v -> press(a));
                 SyntaxUi.addChip(row, chip);
                 TextView about = SyntaxUi.text(this, 13, R.string.font_light, SyntaxUi.MUTED);
-                about.setText(a.description == null ? "" : a.description);
+                String text = a.description == null ? "" : a.description;
+                if (a.note != null) text = text.isEmpty() ? a.note : text + "\n" + a.note;
+                about.setText(text);
                 about.setPadding(SyntaxUi.dp(this, 12), 0, 0, 0);
                 row.addView(about);
                 list.addView(row);

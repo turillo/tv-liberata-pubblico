@@ -79,7 +79,10 @@ final class FilterSettings {
 
     /** At boot or Home's start: the filter back on if it was on and the consent is there. */
     static void resume(Context c) {
-        if (on(c) && !DnsVpnService.isRunning() && consent(c) == null) set(c, true);
+        // 1.3.0: the friends' VPN too (same service); and never over another app's VPN: then both wait, paused.
+        if (!on(c) && !FriendVpn.wanted(c)) return;
+        if (DnsVpnService.isRunning() || DnsVpnService.vpnRunning() || DnsVpnService.otherVpn(c)) return;
+        if (consent(c) == null) DnsVpnService.sync(c);
     }
 
     // ---- statistics --------------------------------------------------------------------------------------------

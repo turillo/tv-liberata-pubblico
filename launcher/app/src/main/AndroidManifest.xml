@@ -143,6 +143,16 @@
                 <action android:name="android.net.VpnService" />
             </intent-filter>
         </service>
+        <!-- 1.3.0: the WireGuard library's own VpnService is never used: the friends' VPN runs inside DnsVpnService
+             (one VPN at a time). -->
+        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" tools:node="remove" />
+        <!-- 1.3.0: the owner's tests of the friends' mode over adb (forced on/off, check now; shell only). -->
+        <receiver android:name=".FriendReceiver" android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.AMICO" />
+            </intent-filter>
+        </receiver>
         <!-- The filter on or off from the PC over adb (set-up scripts). WRITE_SECURE_SETTINGS: only the adb shell has it. -->
         <receiver android:name=".FilterReceiver" android:exported="true"
             android:permission="android.permission.WRITE_SECURE_SETTINGS">

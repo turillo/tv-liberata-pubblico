@@ -1,6 +1,6 @@
 {
-  "versione": 2,
-  "nota": "Catalogo di TV Liberata. libera = APK dalla fonte ufficiale, controllato con SHA-256 e firma (varianti per architettura: TV Liberata sceglie con Build.SUPPORTED_ABIS); store = pagina dell'Appstore (Fire TV) o del Play Store; extra = APK nella Release 'extra' di questo repository. Aggiornato con tools/aggiorna-catalogo.py.",
+  "versione": 3,
+  "nota": "Catalogo di TV Liberata. libera = APK dalla fonte ufficiale, controllato con SHA-256 e firma (varianti per architettura: TV Liberata sceglie con Build.SUPPORTED_ABIS); store = pagina dell'Appstore (Fire TV) o del Play Store; extra = APK nella Release 'extra' di questo repository. Aggiornato con tools/aggiorna-catalogo.py. Dalla versione 3: 'app_amici' = app riservate agli amici di Syntax (segreto: true), mostrate solo sulle TV sbloccate; 'nota' = riga in piu' nella scheda.",
   "app": [
     {
       "id": "aerial-views",
@@ -207,6 +207,22 @@
       ]
     },
     {
+      "id": "protonvpn",
+      "nome": "Proton VPN",
+      "categoria": "Sicurezza",
+      "pacchetto": "ch.protonvpn.android",
+      "tipo": "store",
+      "descrizione": "VPN svizzera. Serve un account Proton (c'è anche gratis). Dall'Appstore o dal Play Store.",
+      "nota": "Con un'altra VPN accesa il filtro di TV Liberata va in pausa.",
+      "piattaforme": [
+        "fireos",
+        "androidtv"
+      ],
+      "fonte": "https://protonvpn.com/download"
+    }
+  ],
+  "app_amici": [
+    {
       "id": "darkmate",
       "nome": "DarkMate",
       "categoria": "IPTV",
@@ -222,7 +238,8 @@
       "versione": "5.1.0",
       "codice": 5103,
       "firma": "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc",
-      "sha256": "2c0d9d2d3d76cf11a097b1a8d3e8982a662fb656aa3e2d079cab4b8bc3acb82b"
+      "sha256": "2c0d9d2d3d76cf11a097b1a8d3e8982a662fb656aa3e2d079cab4b8bc3acb82b",
+      "segreto": true
     }
   ]
 }

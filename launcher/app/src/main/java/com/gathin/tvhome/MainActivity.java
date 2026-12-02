@@ -374,6 +374,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             wallpaperPlayer.update();
             if (personalHeader != null) personalHeader.update();
             homeAlerts.check();
+            updateVpnButton();   // 1.3.0: the friends' state may change in the background
             updateRecycling();
             handler.postDelayed(this, MINUTE_MS);
         }
@@ -677,6 +678,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         TextView btnPower = findViewById(R.id.btnPower);
         btnPower.setOnClickListener(v -> confirmPowerOff());
         if (!Device.fireExtras()) btnPower.setVisibility(View.GONE);
+        btnVpn = findViewById(R.id.btnVpn);
+        vpnPlainTint = btnVpn.getCompoundDrawableTintList();
+        btnVpn.setOnClickListener(v -> {
+            FriendVpn.toggle(this);
+            updateVpnButton();
+            handler.postDelayed(this::updateVpnButton, 1500);
+        });
+        if (personalHeaderEnabled) compactPill(btnVpn);
+        if (cfg.iconOnlyButtons) makeIconOnly(btnVpn);
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);
@@ -749,9 +759,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnSettings.setOnKeyListener(pillKeys);
         btnPower.setOnKeyListener(pillKeys);
         btnReorder.setOnKeyListener(pillKeys);
+        btnVpn.setOnKeyListener(pillKeys);
         btnLibraryTop.setOnKeyListener(pillKeys);
         if (advancedEffects) {
-            for (View button : new View[]{btnInputs, btnWifi, btnReorder, btnLibraryTop, btnSettings, btnPower}) {
+            for (View button : new View[]{btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings, btnPower}) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
                         .scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f)
                         .setDuration(reducedMotion ? Motion.REDUCED_MS : 160).start());
@@ -891,6 +902,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         Updater.maybeOffer(this);   // TV Liberata: a new release, at most one check a day
         if (!news) Cartolina.askOnce(this);   // 1.1.0: once, for a TV that had TV Liberata already
         Cartolina.tick(this);   // a message waiting (after an update, or no network last time)
+        Friend.check(this, false);   // 1.3.0: the friends' state, once a day (only with the cartolina on)
+        if (!news) Friend.popupOnce(this);   // 1.3.0: "Sei un amico di Syntax…", once
+        FilterSettings.resume(this);   // 1.3.0: back after another app's VPN (Proton VPN) went off
+        updateVpnButton();
         XmasVideos.tick(this, false);
         NetRetry.start(this, false);   // 1.2.0: the last download failed: every minute for a quarter of an hour   // 1.2.0: the Christmas screensaver (season, videos), at most every half hour
         MenuBackdrop.prepareAsync(this);   // the settings' photo background, made now so a menu never waits for it
@@ -1042,6 +1057,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FriendVpn.CONSENT) {   // 1.3.0: Android's VPN consent for the friends' VPN
+            if (resultCode == RESULT_OK) FriendVpn.set(this, true);
+            updateVpnButton();
+            return;
+        }
         if (requestCode == LAUNCHER_SETTINGS_REQUEST && resultCode == RESULT_OK
                 && data != null && data.getBooleanExtra(LauncherSettingsActivity.EXTRA_REORDER, false)) {
             getIntent().putExtra(LauncherSettingsActivity.EXTRA_REORDER, true);
@@ -2657,6 +2677,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean libraryFromTopBar;
 
     /** Turns a labelled top pill into the round TopButtonIcon shape: no text, the icon centred by even padding. */
+    private TextView btnVpn;
+    private android.content.res.ColorStateList vpnPlainTint;
+
+    /** 1.3.0: the friends' VPN button: shown only on an unlocked TV with a configuration; orange while on. */
+    private void updateVpnButton() {
+        if (btnVpn == null) return;
+        boolean ready = Friend.vpnReady(this);
+        btnVpn.setVisibility(ready ? View.VISIBLE : View.GONE);
+        if (!ready) return;
+        boolean on = FriendVpn.on(this);
+        btnVpn.setCompoundDrawableTintList(on ? android.content.res.ColorStateList.valueOf(Theme.ORANGE)
+                : vpnPlainTint);
+        btnVpn.setContentDescription(getString(on ? R.string.friend_vpn_button_on : R.string.friend_vpn_button_off));
+    }
+
     private void makeIconOnly(TextView pill) {
         pill.setContentDescription(pill.getText());
         pill.setText(null);

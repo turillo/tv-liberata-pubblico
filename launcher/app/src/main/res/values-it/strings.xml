@@ -798,4 +798,25 @@
         <item>Verde abete</item>
         <item>Blu notte</item>
     </string-array>
+
+    <string name="cartolina_friends_note">La cartolina serve anche per le funzioni riservate agli amici di Syntax.</string>
+    <string name="friend_title">Amico di Syntax</string>
+    <string name="friend_popup">Sei un amico di Syntax: hai la VPN Proton sulla Home e app in più nel catalogo.</string>
+    <string name="friend_popup_novpn">Sei un amico di Syntax: hai app in più nel catalogo.</string>
+    <string name="friend_vpn_title">VPN Proton</string>
+    <string name="friend_vpn_button">VPN</string>
+    <string name="friend_vpn_button_on">VPN accesa</string>
+    <string name="friend_vpn_button_off">VPN spenta</string>
+    <string name="friend_vpn_up">connessa · VPN accesa: pubblicità bloccate da Proton NetShield</string>
+    <string name="friend_vpn_up_malware">connessa · Proton NetShield blocca i malware</string>
+    <string name="friend_vpn_up_plain">connessa · DNS di Proton (NetShield spento)</string>
+    <string name="friend_vpn_connecting">in collegamento…</string>
+    <string name="friend_vpn_retrying">non risponde, riprovo (%1$d di %2$d)</string>
+    <string name="friend_vpn_no_network">rete assente: aspetto</string>
+    <string name="friend_vpn_off">spenta · c\'è il filtro di TV Liberata</string>
+    <string name="friend_vpn_gave_up">VPN Proton spenta: non riusciva a collegarsi. È tornato il filtro di TV Liberata.</string>
+    <string name="friend_vpn_filter_paused">In pausa: VPN accesa, pubblicità bloccate da Proton NetShield</string>
+    <string name="filter_paused_other">In pausa: c\'è un\'altra VPN accesa</string>
+    <string name="tile_friend_vpn_on">VPN Proton accesa</string>
+    <string name="friend_vpn_credit">WireGuard® è un marchio registrato di Jason A. Donenfeld. Libreria wireguard-android, Apache 2.0.</string>
 </resources>

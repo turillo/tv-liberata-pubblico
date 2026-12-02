@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -45,6 +46,7 @@ public final class SyntaxSystemActivity extends Activity {
         public void run() {
             if (!running) return;
             readFast();
+            showFriend();
             long now = System.currentTimeMillis();
             if (!slowBusy && (now - lastNet >= NET_MS || now - lastUsage >= USAGE_MS)) readSlow(now);
             handler.postDelayed(this, TICK_MS);
@@ -93,6 +95,7 @@ public final class SyntaxSystemActivity extends Activity {
             cartolina.setOnClickListener(v -> {
                 Cartolina.setConsent(this, !Cartolina.on(this), Cartolina.UPDATED);
                 cartolina.setSelected(Cartolina.on(this));
+                showFriend();
             });
             SyntaxUi.addChip(more, cartolina);
             SyntaxUi.toggle(cartolina);
@@ -102,6 +105,40 @@ public final class SyntaxSystemActivity extends Activity {
         setup.setOnClickListener(v -> startActivity(new android.content.Intent(this, SetupActivity.class)));
         SyntaxUi.addChip(more, setup);
         if (more.getChildCount() > 0) column.addView(more);
+        // 1.3.0: without the cartolina, one line on what else it brings; on an unlocked TV, "Amico di Syntax"
+        // and the friends' VPN switch with its state. Nothing of it on a TV that is not unlocked.
+        cartolinaNote = small(getString(R.string.cartolina_friends_note));
+        column.addView(cartolinaNote);
+        friendRow = SyntaxUi.chipRow(this);
+        SyntaxUi.keepAsChips(friendRow);
+        friendRow.setPadding(0, SyntaxUi.dp(this, 10), 0, 0);
+        TextView badge = SyntaxUi.text(this, 15, R.string.font_medium, SyntaxUi.TEXT);
+        badge.setText(R.string.friend_title);
+        android.graphics.drawable.Drawable lock = getDrawable(R.drawable.ic_lock);
+        if (lock != null) {
+            lock = lock.mutate();
+            lock.setTint(SyntaxUi.ACCENT);
+            int sz = SyntaxUi.dp(this, 16);
+            lock.setBounds(0, 0, sz, sz);
+            badge.setCompoundDrawablesRelative(lock, null, null, null);
+            badge.setCompoundDrawablePadding(SyntaxUi.dp(this, 6));
+        }
+        badge.setPadding(0, 0, SyntaxUi.dp(this, 18), 0);
+        friendRow.addView(badge);
+        vpnChip = SyntaxUi.chip(this, getString(R.string.friend_vpn_title));
+        vpnChip.setOnClickListener(v -> {
+            FriendVpn.toggle(this);
+            showFriend();
+            handler.postDelayed(this::showFriend, 1500);
+        });
+        SyntaxUi.addChip(friendRow, vpnChip);
+        SyntaxUi.toggle(vpnChip);
+        vpnStatus = SyntaxUi.text(this, 13, R.string.font_light, SyntaxUi.MUTED);
+        friendRow.addView(vpnStatus);
+        column.addView(friendRow);
+        vpnCredit = small(getString(R.string.friend_vpn_credit));
+        column.addView(vpnCredit);
+        showFriend();
 
         LinearLayout cols = new LinearLayout(this);
         cols.setOrientation(LinearLayout.HORIZONTAL);
@@ -155,6 +192,30 @@ public final class SyntaxSystemActivity extends Activity {
     private int shownMargin = -1;
 
     private TextView alerts, cartolina;
+    private TextView cartolinaNote, vpnChip, vpnStatus, vpnCredit;
+    private LinearLayout friendRow;
+
+    /** 1.3.0: the cartolina's note and the friends' row, as things are now. */
+    private void showFriend() {
+        if (cartolinaNote == null) return;
+        cartolinaNote.setVisibility(Cartolina.enabled() && !Cartolina.on(this) ? View.VISIBLE : View.GONE);
+        boolean friend = Friend.unlocked(this);
+        friendRow.setVisibility(friend ? View.VISIBLE : View.GONE);
+        boolean ready = friend && Friend.vpnReady(this);
+        vpnChip.setVisibility(ready ? View.VISIBLE : View.GONE);
+        vpnStatus.setVisibility(ready ? View.VISIBLE : View.GONE);
+        vpnCredit.setVisibility(ready ? View.VISIBLE : View.GONE);
+        if (!ready) return;
+        vpnChip.setSelected(FriendVpn.on(this));
+        vpnStatus.setText(FriendVpn.status(this));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, android.content.Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == FriendVpn.CONSENT && result == RESULT_OK) FriendVpn.set(this, true);
+        showFriend();
+    }
 
     private void showAlertsChip() {
         boolean on = SyntaxPrefs.get(this).systemAlerts();

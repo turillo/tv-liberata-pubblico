@@ -48,6 +48,11 @@ public final class XmasDate extends BroadcastReceiver {
         else if (open > 0) advent.open(open, today);
         String on = intent.getStringExtra("acceso");   // a gift's own switch on (it must be opened)
         if (on != null && advent.owns(on)) advent.setOn(on, true);
+        // 1.3.0: --ez auguri true fetches auguri.json now (the answer shows the text kept until then: send it twice).
+        if (intent.getBooleanExtra("auguri", false)) {
+            c.getSharedPreferences("advent_greetings", Context.MODE_PRIVATE).edit().putLong("checked", 0).apply();
+            AdventGreetings.refresh(c);
+        }
         String passage = intent.getStringExtra("passaggio");
         if (Advent.COMET.equals(passage) || Advent.SLEIGH.equals(passage)) AdventGifts.passageNow = passage;
         setResultData("data " + s.xmasNow().withNano(0) + ", Avvento: " + Advent.unlocked(today) + " sbloccate, "
@@ -57,6 +62,7 @@ public final class XmasDate extends BroadcastReceiver {
                 + ", riga: " + ChristmasHome.lineFor(c, today)
                 + ", screensaver di Natale: " + (XmasVideos.sceneOn(c) ? "attivo" : "spento")
                 + " (" + android.provider.Settings.Secure.getString(c.getContentResolver(), "screensaver_components") + ")"
-                + ", video: " + XmasVideos.local(c).size() + "/" + XmasVideos.list(c).size());
+                + ", video: " + XmasVideos.local(c).size() + "/" + XmasVideos.list(c).size()
+                + ", auguri: " + AdventGreetings.text(c));
     }
 }

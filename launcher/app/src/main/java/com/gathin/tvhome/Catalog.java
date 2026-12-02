@@ -34,7 +34,9 @@ final class Catalog {
 
     /** One app of the catalogue. */
     static final class App {
-        String id, name, category, description, pkg, type = FREE, version, apk, sha256, signer, source;
+        String id, name, category, description, note, pkg, type = FREE, version, apk, sha256, signer, source;
+        /** 1.3.0: only for the friends of Syntax ("segreto": true, or listed under "app_amici"). */
+        boolean secret;
         long code;
         final List<String> platforms = new ArrayList<>();
         /** Per-ABI APKs: {abi, url, sha256}; "*" fits every device. Empty: {@link #apk} alone. */
@@ -59,10 +61,19 @@ final class Catalog {
      */
     static List<App> parse(String json) {
         List<App> out = new ArrayList<>();
-        List<?> apps = MiniJson.list(MiniJson.parse(json), "app");
-        if (apps == null) return out;
-        for (Object o : apps) {
+        Object root = MiniJson.parse(json);
+        List<Object> apps = new ArrayList<>();
+        List<?> open = MiniJson.list(root, "app");
+        if (open != null) apps.addAll(open);
+        // 1.3.0: the friends' apps live in their own list, which versions before 1.3.0 never read.
+        List<?> friends = MiniJson.list(root, "app_amici");
+        int firstFriend = apps.size();
+        if (friends != null) apps.addAll(friends);
+        for (int i = 0; i < apps.size(); i++) {
+            Object o = apps.get(i);
             App a = new App();
+            a.secret = i >= firstFriend || o instanceof java.util.Map && Boolean.TRUE.equals(((java.util.Map<?, ?>) o).get("segreto"));
+            a.note = MiniJson.str(o, "nota");
             a.id = MiniJson.str(o, "id");
             a.name = MiniJson.str(o, "nome");
             a.category = MiniJson.str(o, "categoria");
@@ -91,6 +102,13 @@ final class Catalog {
             }
             out.add(a);
         }
+        return out;
+    }
+
+    /** 1.3.0: what this TV shows: its platform's apps, the secret ones only on a friend's TV. Plain Java, tested. */
+    static List<App> visible(List<App> all, String platform, boolean friend) {
+        List<App> out = new ArrayList<>();
+        for (App a : all) if (a.on(platform) && (friend || !a.secret)) out.add(a);
         return out;
     }
 
