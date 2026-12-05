@@ -70,6 +70,9 @@ public class FriendTest {
         assertEquals(Friend.KEEP, Friend.decide(null, now - 6 * DAY, now));   // no network: the last answer holds
         assertEquals(Friend.LOCK, Friend.decide(null, now - 7 * DAY, now));   // ... for 7 days at most
         assertEquals(Friend.KEEP, Friend.decide(null, 0, now));   // never unlocked: nothing to do
+        // A clock behind (a TV booting before NTP, the Sony's 2023): no lock, so no popup again the day after.
+        assertEquals(Friend.KEEP, Friend.decide(null, now, now - 365 * DAY));
+        assertEquals(Friend.LOCK, Friend.decide(no, now, now - 365 * DAY));   // a real "no" still locks
         assertTrue(Friend.valid(now - 6 * DAY, now));
         assertFalse(Friend.valid(now - 7 * DAY, now));
         assertFalse(Friend.valid(now + 2 * DAY, now));   // a clock set back does not stretch the 7 days

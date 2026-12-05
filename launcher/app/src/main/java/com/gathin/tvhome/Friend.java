@@ -145,7 +145,10 @@ final class Friend {
                 if (was != unlocked(c) || hadVpn != vpnReady(c) || !java.util.Objects.equals(s.vpn, n.vpn)) changed(c);
                 break;
             case LOCK:
-                lock(c, r == null ? "nessuna conferma da 7 giorni" : "non sbloccata");
+                // Only a real "no" from the Sheet means a new unlock later shows the popup again: 7 days without an
+                // answer (network, a wrong clock) lock too, but the TV is still the same friend.
+                if (r == null) lock(c, "nessuna conferma da 7 giorni", false);
+                else lock(c, "non sbloccata");
                 break;
             default:
                 break;
@@ -155,16 +158,22 @@ final class Friend {
     /** What a check leads to. Plain Java, tested. */
     static int decide(Reply r, long lastOk, long now) {
         if (r != null) return r.secret ? SAVE : LOCK;
+        if (lastOk > 0 && lastOk - now >= DAY) return KEEP;   // the clock is behind (boot before NTP): wait for it
         return lastOk > 0 && !valid(lastOk, now) ? LOCK : KEEP;
     }
 
     /** Everything goes: configuration and key wiped, the VPN off (the filter back), secret apps hidden. */
     static void lock(Context context, String why) {
+        lock(context, why, true);
+    }
+
+    /** {@code again}: the next unlock shows the popup again (the Sheet said no, the cartolina off, the owner's test). */
+    static void lock(Context context, String why, boolean again) {
         Context c = context.getApplicationContext();
         boolean had = FriendStore.exists(c) || cache != null && cache.secret;
         FriendStore.wipe(c);
         cache = new State(false, null, 0);
-        prefs(c).edit().remove("popup").apply();
+        if (again) prefs(c).edit().remove("popup").apply();
         FriendVpn.forget(c);
         if (had) Log.i(TAG, "locked: " + why);
         changed(c);

@@ -1,5 +1,8 @@
 # Novità di TV Liberata
 
+## 1.3.1 — dicembre 2026
+- Correzioni e miglioramenti.
+
 ## 1.3.0 — dicembre 2026
 - Nuova app nel catalogo: Proton VPN.
 - Correzioni e miglioramenti.

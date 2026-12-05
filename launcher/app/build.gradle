@@ -16,8 +16,8 @@ android {
         // 1.3.0: WireGuard's native library (the friends' VPN) only for ARM, the TVs' CPUs: no x86 copies.
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
         // Numbered versions; the changes are in CHANGELOG.md (also the text of each GitHub Release).
-        versionCode 130
-        versionName '1.3.0'
+        versionCode 131
+        versionName '1.3.1'
         // GitHub Releases checked by the in-app updater (owner/repo), and its production pointer produzione.json.
         buildConfigField 'String', 'UPDATE_REPO', '"turillo/tv-liberata-pubblico"'
         // The Unsplash Access Key, from launcher/keys.properties (git ignores it; publish.py copies it only for the
