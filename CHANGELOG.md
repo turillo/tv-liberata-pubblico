@@ -1,5 +1,8 @@
 # Novità di TV Liberata
 
+## 1.3.2 — dicembre 2026
+- Google TV: il tasto Home del telecomando apre TV Liberata.
+
 ## 1.3.1 — dicembre 2026
 - Correzioni e miglioramenti.
 

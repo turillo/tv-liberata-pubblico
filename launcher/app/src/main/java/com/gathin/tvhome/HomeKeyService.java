@@ -50,6 +50,8 @@ public class HomeKeyService extends AccessibilityService {
     private BroadcastReceiver unlockReceiver;
     /** The stock launcher's HOME activities (stock_home_redirect), disabled ones included. */
     private final Set<String> stockHome = new HashSet<>();
+    /** Google TV (Device.isGoogleTv): the Home key itself comes here. */
+    private boolean googleTv;
 
     @Override
     protected void onServiceConnected() {
@@ -104,8 +106,12 @@ public class HomeKeyService extends AccessibilityService {
         appScancodes = RemoteKeys.parseAppScancodes(config.appKeys);
         RemoteKeys.applyKeyFilter(this, config.keyFilter);
         stockHome.clear();
-        if (!config.stockHomeRedirect.isEmpty()) {
-            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(config.stockHomeRedirect);
+        googleTv = Device.isGoogleTv(this);
+        // Google TV: its Home comes back by itself (at boot, from the firmware), so it is always redirected here.
+        String redirect = !config.stockHomeRedirect.isEmpty() ? config.stockHomeRedirect
+                : googleTv ? Device.GOOGLE_TV_HOME : "";
+        if (!redirect.isEmpty()) {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(redirect);
             for (ResolveInfo ri : getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DISABLED_COMPONENTS)) {
                 stockHome.add(ri.activityInfo.name);
             }
@@ -147,7 +153,11 @@ public class HomeKeyService extends AccessibilityService {
         }
         if (RemoteKeys.handle(this, event, appKeys.get(event.getKeyCode()),
                 holdAppKeys.get(event.getKeyCode()))) return true;
-        if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
+        // Google TV (1.3.2): Home goes to Google's Home whatever the default is. Taken here, before the system sees
+        // it (so no five-second app-switch delay either), and sent to TV Liberata.
+        boolean homeKey = event.getKeyCode() == KeyEvent.KEYCODE_ALL_APPS
+                || googleTv && event.getKeyCode() == KeyEvent.KEYCODE_HOME;
+        if (!homeKey) return false;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
             Intent home = new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME)

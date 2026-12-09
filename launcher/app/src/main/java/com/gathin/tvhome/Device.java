@@ -21,6 +21,22 @@ final class Device {
         return "Amazon".equalsIgnoreCase(Build.MANUFACTURER);
     }
 
+    /** Google TV's Home (Android 12+ Google TV). */
+    static final String GOOGLE_TV_HOME = "com.google.android.apps.tv.launcherx";
+
+    /**
+     * Google TV (1.3.2): its own Home answers the Home key whatever the default says, and some firmware (a Thomson
+     * by Expressluck, Android 14) switches it back on at every boot, so the Home key is taken by HomeKeyService.
+     */
+    static boolean isGoogleTv(Context c) {
+        if (isFireOs()) return false;
+        try {
+            return c.getPackageManager().getApplicationInfo(GOOGLE_TV_HOME, 0).enabled;
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) {
+            return false;
+        }
+    }
+
     /**
      * The Fire TV extras (13 November 2026, for the Fire TV sticks): profile and apps row position, kitchen panel,
      * recycling, screen margins, hidden apps, power button. The TVs (Sony and the like, Android TV) do without them,

@@ -37,7 +37,7 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Here = $PSScriptRoot
-$Versione = '2.0'
+$Versione = '2.1'
 $Repo = 'turillo/tv-liberata-pubblico'
 $Raw = "https://raw.githubusercontent.com/$Repo/main"
 $ApkUrl = "https://github.com/$Repo/releases/latest/download/tv-liberata.apk"
@@ -836,6 +836,27 @@ function ServiziSenzaGuard([string]$lista) {
 # Solo i launcher veri vengono spenti: niente Impostazioni, configurazione iniziale o app del televisore.
 $HomeDaSpegnere = '^(com\.google\.android\.tvlauncher|com\.google\.android\.apps\.tv\.launcherx|com\.google\.android\.leanbacklauncher|com\.android\.launcher3?|.*launcher.*)$'
 $HomeProtette = 'settings|setup|provision|tungsten|fallback|^android$|^com\.gathin\.'
+# Google TV (2.1): la sua Home risponde al tasto Home qualunque sia la Home predefinita, e alcuni firmware la
+# riaccendono a ogni avvio (Thomson/Expressluck, Android 14). Quindi non si spegne: il tasto Home lo prende il servizio
+# tasti di TV Liberata (dalla 1.3.2) e il controllo e' "premo Home: si apre TV Liberata?".
+$GoogleHome = 'com.google.android.apps.tv.launcherx'
+$Script:GoogleTv = $false
+$VersioneTastoHome = 132   # TV Liberata 1.3.2
+function TastoHomeNostro {
+    Sh 'input keyevent KEYCODE_WAKEUP' | Out-Null
+    Sh 'am start -a android.settings.SETTINGS' | Out-Null
+    Gira 3000
+    for ($i = 0; $i -lt 3; $i++) {
+        Sh 'input keyevent KEYCODE_HOME' | Out-Null; Gira 4000
+        if ((Sh 'dumpsys window windows 2>/dev/null | grep mCurrentFocus') -match [regex]::Escape("$Pkg/")) { return $true }
+    }
+    return $false
+}
+# Android TV: la Home e' TV Liberata? Su Google TV si prova il tasto, sulle altre conta la Home predefinita.
+function HomeNostra {
+    if ($Script:GoogleTv) { return (TastoHomeNostro) }
+    return ((HomePredefinita) -eq $Pkg)
+}
 function HomeInstallate {
     $out = Sh 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
     $l = @()
@@ -921,6 +942,7 @@ function Configura {
         Write-Host '  Vuoi far sapere a Syntax che usi TV Liberata?' -ForegroundColor Green
         Write-Host '  A ogni aggiornamento viene inviato solo il nome di questa TV, la versione e il modello.' -ForegroundColor DarkGreen
         Write-Host '  Puoi cambiare idea in Sistema.' -ForegroundColor DarkGreen
+        Write-Host '  La cartolina serve anche per le funzioni riservate agli amici di Syntax.' -ForegroundColor DarkGreen
         while (-not $Cartolina) {
             $r = (Chiedi 'S = Si'', N = No  (Invio = Si'')').ToUpper()
             if ($r -eq '' -or $r -eq 'S') { $Cartolina = 'si' } elseif ($r -eq 'N') { $Cartolina = 'no' }
@@ -1128,16 +1150,21 @@ function Configura {
         $v = Voce "permesso $op"; Fai "appops set $Pkg $op allow" | Out-Null; Chiudi $v $(if ($Prova) { 'prova' } else { 'OK' })
     }
     $Script:Sub = 0.7
-    $cfg = Join-Path $env:TEMP 'dispositivo.json'
     $nl = (@($Script:Nascoste) | ForEach-Object { '"' + $_ + '"' }) -join ','
     $cart = if ($Cartolina -eq 'si') { 'true' } else { 'false' }
-    ('{{"nome":"{0}","canale":"{1}","nascondi":[{2}],"cartolina":{3}}}' -f ($Nome -replace '"', ''), $Canale, $nl, $cart) | Out-File -Encoding ascii $cfg
+    # Il nome senza virgolette ne' apici: viaggia tra apici nella shell della TV.
+    $json = '{{"nome":"{0}","canale":"{1}","nascondi":[{2}],"cartolina":{3}}}' -f ($Nome -replace '["''\\]', ''), $Canale, $nl, $cart
     $v = Voce "nome $Nome, canale $Canale"
     if ($Prova) { Chiudi $v 'prova' 'DarkGreen' }
     else {
-        AdbRun @('-s', $Script:Tv, 'push', $cfg, "/sdcard/Android/data/$Pkg/files/dispositivo.json") | Out-Null
-        $o = Sh "am broadcast -f 0x20 -n $Pkg/com.gathin.tvhome.DeviceConfig -a com.gathin.tvhome.DEVICE_CONFIG"
-        if ($o -match 'result=') { Chiudi $v; [void]$Fatto.Add("nome $Nome, canale $Canale") } else { Chiudi $v '!!' 'Yellow'; Avviso "configurazione del dispositivo non riuscita" }
+        # 2.1: la configurazione va nel comando (--es json). Prima si copiava dispositivo.json in Android/data, che da
+        # Android 11 la shell non puo' piu' scrivere: la TV restava senza nome, canale e cartolina. Si controlla la
+        # risposta vera ("caricata: ..."), non solo che il comando sia partito.
+        # PowerShell 5.1 passa le virgolette interne ad adb solo scritte \" ; dalla 7.3 le passa da solo.
+        $passa = if ($PSVersionTable.PSVersion -ge [version]'7.3' -and $PSNativeCommandArgumentPassing -ne 'Legacy') { $json } else { $json -replace '"', '\"' }
+        $o = Sh "am broadcast -f 0x20 -n $Pkg/com.gathin.tvhome.DeviceConfig -a com.gathin.tvhome.DEVICE_CONFIG --es json '$passa'"
+        Log "configurazione: $o"
+        if ($o -match 'caricata:') { Chiudi $v; [void]$Fatto.Add("nome $Nome, canale $Canale") } else { Chiudi $v '!!' 'Yellow'; Avviso "configurazione del dispositivo non riuscita: $o" }
         if ((Sh "dumpsys package $Pkg 2>/dev/null | grep 'WRITE_SECURE_SETTINGS: granted=true'")) { [void]$Fatto.Add('permessi concessi') } else { Ko 'permesso WRITE_SECURE_SETTINGS non concesso' }
     }
 
@@ -1189,15 +1216,37 @@ function Configura {
             }
         }
     } else {
+        # Il servizio tasti (pulsante Spegni; su Google TV anche il tasto Home).
+        function AttivaTasti {
+            $v = Voce 'attivo il servizio tasti (pulsante Spegni)'
+            $nuova = ServiziConTasti (Sh 'settings get secure enabled_accessibility_services')
+            Fai "settings put secure enabled_accessibility_services $nuova" | Out-Null
+            Fai 'settings put secure accessibility_enabled 1' | Out-Null
+            if ($Prova) { Chiudi $v 'prova' 'DarkGreen'; Nota "servizi: $nuova" }
+            else {
+                $st = 'spento'
+                for ($i = 0; $i -lt 15; $i++) { $st = StatoTasti; if ($st -eq 'legato') { break }; Gira 1000 }
+                if ($st -ne 'spento') { Chiudi $v; [void]$Fatto.Add('servizio tasti attivo (Spegni)') }
+                else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo: il pulsante Spegni non funzionera''' }
+            }
+        }
         $v = Voce 'imposto la Home'
         $o = Fai "cmd package set-home-activity $Pkg/com.gathin.tvhome.MainActivity"
         if ($Prova) { Chiudi $v 'prova' 'DarkGreen' } elseif ($o -match 'Success') { Chiudi $v } else { Chiudi $v '!!' 'Yellow'; Avviso "Home: $o" }
         $Script:Sub = 0.3
+        $Script:GoogleTv = (HomeInstallate) -contains $GoogleHome
         # Android TV torna alla sua Home (Google/Sony) anche dopo set-home-activity: la spengo (pm disable-user,
-        # riattivabile; il nome finisce nel backup e "Annulla tutto" la riaccende).
+        # riattivabile; il nome finisce nel backup e "Annulla tutto" la riaccende). Google TV no: vedi $GoogleHome.
         $altre = @(HomeInstallate | Where-Object { $_ -ne $Pkg -and $_ -notmatch $HomeProtette })
         $spente = @()
-        if ($altre.Count -eq 0) { Nota 'nessun''altra Home da spegnere' }
+        if ($Script:GoogleTv) {
+            $altre = @()
+            Nota 'Google TV: la Home di Google resta accesa, il tasto Home lo prende TV Liberata'
+            $vc = Sh "dumpsys package $Pkg 2>/dev/null | grep -m1 versionCode"
+            if ($vc -match 'versionCode=(\d+)' -and [int]$Matches[1] -lt $VersioneTastoHome) {
+                Avviso 'Google TV: serve TV Liberata 1.3.2 o piu'' recente per il tasto Home'
+            }
+        } elseif ($altre.Count -eq 0) { Nota 'nessun''altra Home da spegnere' }
         foreach ($p in $altre) {
             if ($p -notmatch $HomeDaSpegnere) { Nota "Home $p lasciata accesa (non e' un launcher conosciuto)"; continue }
             $v = Voce "spengo la Home originale $p"
@@ -1207,26 +1256,20 @@ function Configura {
             else { Chiudi $v '!!' 'Yellow'; Avviso "Home originale $p non spenta: $o" }
         }
         if (-not $Prova) { $spente | Out-File -Encoding ascii "$dir\home-spente.txt" }
+        # Con meno Home installate la scelta di prima puo' non valere piu': la rifaccio.
+        if ($spente.Count) { Fai "cmd package set-home-activity $Pkg/com.gathin.tvhome.MainActivity" | Out-Null }
+        # Google TV: il servizio tasti serve PRIMA del controllo (e' lui che porta il tasto Home a TV Liberata).
+        if ($Script:GoogleTv) { AttivaTasti }
         $Script:Sub = 0.7
-        $v = Voce 'controllo la Home predefinita'
+        $v = Voce $(if ($Script:GoogleTv) { 'provo il tasto Home' } else { 'controllo la Home predefinita' })
         if ($Prova) { Chiudi $v 'prova' 'DarkGreen' }
         else {
-            $hp = HomePredefinita
-            if ($hp -eq $Pkg) { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') }
-            else { Chiudi $v '!!' 'Yellow'; Avviso "la Home predefinita e' ancora $hp"; RiaccendiHomeOriginali $dir 'subito' }
+            if (HomeNostra) { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') }
+            elseif ($Script:GoogleTv) { Chiudi $v '!!' 'Yellow'; Avviso 'Google TV: il tasto Home apre ancora la Home di Google' }
+            else { Chiudi $v '!!' 'Yellow'; Avviso "la Home predefinita e' ancora $(HomePredefinita)"; RiaccendiHomeOriginali $dir 'subito' }
         }
         $Script:Sub = 0.85
-        $v = Voce 'attivo il servizio tasti (pulsante Spegni)'
-        $nuova = ServiziConTasti (Sh 'settings get secure enabled_accessibility_services')
-        Fai "settings put secure enabled_accessibility_services $nuova" | Out-Null
-        Fai 'settings put secure accessibility_enabled 1' | Out-Null
-        if ($Prova) { Chiudi $v 'prova' 'DarkGreen'; Nota "servizi: $nuova" }
-        else {
-            $st = 'spento'
-            for ($i = 0; $i -lt 15; $i++) { $st = StatoTasti; if ($st -eq 'legato') { break }; Gira 1000 }
-            if ($st -ne 'spento') { Chiudi $v; [void]$Fatto.Add('servizio tasti attivo (Spegni)') }
-            else { Chiudi $v '!!' 'Yellow'; Avviso 'servizio tasti non attivo: il pulsante Spegni non funzionera''' }
-        }
+        if (-not $Script:GoogleTv) { AttivaTasti }
     }
 
     # 8. Screensaver e filtro
@@ -1268,7 +1311,7 @@ function Configura {
     Gira 5000
     $davanti = Sh 'dumpsys window windows 2>/dev/null | grep mCurrentFocus'
     # Android TV: conta la Home predefinita (all'accensione la Sony puo' partire sull'ingresso TV/HDMI).
-    $okHome = if ($FireOs) { $davanti -match [regex]::Escape("$Pkg/") } else { (HomePredefinita) -eq $Pkg }
+    $okHome = if ($FireOs) { $davanti -match [regex]::Escape("$Pkg/") } else { HomeNostra }
     if ($okHome) { Chiudi $v; [void]$Fatto.Add('dopo il riavvio la Home e'' TV Liberata') }
     else {
         Chiudi $v '!!' 'Yellow'; Avviso "dopo il riavvio la Home non e' TV Liberata"
@@ -1404,7 +1447,9 @@ function Controlla {
             Chiudi $v $(if ($Prova) { 'prova' } else { 'riattivata' }) 'Yellow'; Avviso 'il servizio Home era spento: riattivato'
         }
     } else {
-        if ((HomePredefinita) -eq $Pkg) { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') }
+        $Script:GoogleTv = (HomeInstallate) -contains $GoogleHome
+        if (HomeNostra) { Chiudi $v; [void]$Fatto.Add('Home = TV Liberata') }
+        elseif ($Script:GoogleTv) { Chiudi $v '!!' 'Yellow'; Avviso 'Google TV: il tasto Home non apre TV Liberata (serve la 1.3.2 e il servizio tasti)' }
         else { Fai "cmd package set-home-activity $Pkg/com.gathin.tvhome.MainActivity" | Out-Null; Chiudi $v $(if ($Prova) { 'prova' } else { 'rimessa' }) 'Yellow'; Avviso 'la Home non era TV Liberata: rimessa' }
         $v = Voce 'servizio tasti'
         if ((StatoTasti) -ne 'spento') { Chiudi $v }
