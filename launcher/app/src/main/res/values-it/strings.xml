@@ -819,4 +819,100 @@
     <string name="filter_paused_other">In pausa: c\'è un\'altra VPN accesa</string>
     <string name="tile_friend_vpn_on">VPN Proton accesa</string>
     <string name="friend_vpn_credit">WireGuard® è un marchio registrato di Jason A. Donenfeld. Libreria wireguard-android, Apache 2.0.</string>
+
+    <!-- 1.4.0, Da guardare -->
+    <string name="watch_title">Da guardare</string>
+    <string name="watch_for_you">Per te</string>
+    <string name="watch_movies">Film</string>
+    <string name="watch_series">Serie</string>
+    <string name="watch_credit_short">Dati: TMDB · voti: MDBList</string>
+    <string name="watch_nothing">Niente qui per ora: prova un\'altra scheda.</string>
+    <string name="watch_seen">Già visto</string>
+    <string name="watch_not_interested">Non mi interessa</string>
+    <string name="watch_like">Mi piace</string>
+    <string name="watch_liked">Ti piace</string>
+    <string name="watch_cancel">Annulla</string>
+    <string name="watch_pill_rt">RT %1$d%%</string>
+    <string name="watch_pill_audience">Pubblico %1$d%%</string>
+    <string name="watch_included_in">Incluso in</string>
+    <string name="watch_kind_movie">Film</string>
+    <string name="watch_kind_series">Serie</string>
+    <string name="watch_for_everyone">per tutti</string>
+    <string name="watch_rt_critics">Critica RT</string>
+    <string name="watch_audience">Pubblico RT</string>
+    <string name="watch_open_in">Apri in %1$s</string>
+    <string name="watch_open_failed">Non riesco ad aprire l\'app.</string>
+    <string name="watch_trailer">Trailer</string>
+    <string name="watch_where">Disponibile su %1$s</string>
+    <string name="watch_where_included">%1$s incluso</string>
+    <string name="watch_where_rent">%1$s noleggio</string>
+    <string name="watch_no_youtube">Per vedere il trailer serve SmartTube o YouTube. Vuoi installare SmartTube dal Catalogo?</string>
+    <string name="watch_get_smarttube">Apri il Catalogo</string>
+    <string name="watch_credit_page">Dati: TMDB · disponibilità: JustWatch · voti: MDBList</string>
+    <string name="watch_settings_sub">Film e serie del momento inclusi nei tuoi abbonamenti</string>
+    <string name="watch_count">Titoli nella riga</string>
+    <string name="watch_services">I miei abbonamenti</string>
+    <string name="watch_services_none">Nessuna app di streaming conosciuta su questa TV: la riga resta nascosta.</string>
+    <string name="watch_no_app">app non installata</string>
+    <string name="watch_genres">Generi</string>
+    <string name="watch_family">Modalità famiglia</string>
+    <string name="watch_family_note">Con la modalità famiglia compaiono solo i titoli "per tutti" secondo la classificazione italiana. Tutto resta su questa TV: nessun gusto viene inviato.</string>
+    <string name="watch_hidden_titles">Titoli nascosti</string>
+    <string name="watch_tab_new">Appena arrivati</string>
+    <string name="watch_tab_best_year">I migliori del %1$d</string>
+    <string name="watch_tab_best_ever">I migliori di sempre</string>
+    <string name="watch_tab_awards">Premiati</string>
+    <string name="watch_tab_mini">Miniserie da un weekend</string>
+    <string name="watch_tab_gems">Gemme nascoste</string>
+    <string name="watch_tab_short">Sotto i 100 minuti</string>
+    <string name="watch_tab_italian">Cinema italiano</string>
+    <string name="watch_tab_anime">Anime</string>
+    <string name="watch_tab_family">Per tutta la famiglia</string>
+    <string name="watch_tab_christmas">Film di Natale</string>
+    <string name="watch_tab_horror">Horror</string>
+    <string name="watch_kind_all">Tutto</string>
+    <string name="watch_loading">Caricamento…</string>
+    <string name="watch_tabs">Schede</string>
+    <string name="watch_tabs_sub">Quali schede compaiono in Home, e in che ordine. "Per te" è sempre la prima.</string>
+    <string name="watch_tabs_note">Tasto Menu su una scheda: Tutto, Film o Serie. Film di Natale compare dal 1 dicembre al 6 gennaio, Horror a ottobre.</string>
+    <string name="watch_tab_up">Su</string>
+    <string name="watch_tab_down">Giù</string>
+    <string name="watch_tab_always">sempre attiva</string>
+    <string name="watch_hidden_none">Nessun titolo nascosto.</string>
+    <string name="watch_hidden_pick">Scegli un titolo per rimetterlo nella riga.</string>
+    <string name="watch_reset_likes">Azzera Mi piace</string>
+    <string name="watch_reset_likes_ask">Togliere tutti i %1$d Mi piace? "Per te" torna a mostrare solo le tendenze.</string>
+    <string name="watch_reset_yes">Azzera</string>
+    <string name="watch_credits">Crediti</string>
+    <string name="watch_credits_text">Questo prodotto usa l\'API di TMDB ma non è approvato né certificato da TMDB.\nDati di disponibilità forniti da JustWatch.\nVoti (Rotten Tomatoes, IMDb, TMDB) tramite MDBList.</string>
+    <string name="watch_status_nokeys">non disponibile</string>
+    <string name="watch_status_off">spento</string>
+    <plurals name="watch_status_on">
+        <item quantity="one">acceso · %1$d abbonamento</item>
+        <item quantity="other">acceso · %1$d abbonamenti</item>
+    </plurals>
+    <string-array name="watch_genre_names">
+        <item>Azione</item>
+        <item>Avventura</item>
+        <item>Animazione</item>
+        <item>Commedia</item>
+        <item>Crime</item>
+        <item>Documentario</item>
+        <item>Dramma</item>
+        <item>Famiglia</item>
+        <item>Fantasy</item>
+        <item>Storia</item>
+        <item>Horror</item>
+        <item>Musica</item>
+        <item>Mistero</item>
+        <item>Romance</item>
+        <item>Fantascienza</item>
+        <item>Thriller</item>
+        <item>Guerra</item>
+        <item>Western</item>
+        <item>Action &amp; Adventure</item>
+        <item>Sci-Fi &amp; Fantasy</item>
+        <item>Kids</item>
+        <item>Reality</item>
+    </string-array>
 </resources>

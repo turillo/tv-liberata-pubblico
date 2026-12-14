@@ -150,6 +150,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** Snow, dock lights and the countdown (Syntax TV, Natale); nothing while the mode is off. */
     private ChristmasHome christmasHome;
     private AdventHome adventHome;
+    /** 1.4.0: the "Da guardare" row above the dock (null without the TMDB key). */
+    private WatchRow watchRow;
     private String adventSeen;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
@@ -186,6 +188,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean heroShown;
     private boolean animations;
     private boolean advancedEffects;
+    /** 1.4.1: dock_even_padding, for the dock's visual top (dockTop). */
+    private boolean dockEvenPadding;
     private TextView greeting;
     private View clockBlock;
     private View btnInputs;
@@ -403,6 +407,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         COLUMNS = cfg.columns;
         animations = cfg.animations;
         advancedEffects = cfg.animations && cfg.advancedEffects;
+        dockEvenPadding = cfg.dockEvenPadding;
         reducedMotion = cfg.reducedMotion;
         dockRow = cfg.dockRow;
         focusOvershoot = cfg.focusOvershoot;
@@ -588,6 +593,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
         // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
         int rowsBelowDock = cfg.rowsBelowDock;
+        if (WatchPrefs.keysPresent()) watchRow = new WatchRow(this, (FrameLayout) grid.getParent(), watchHost());
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int h = b - t;
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
@@ -614,6 +620,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
             }
+            // 1.4.0: "Da guardare" lives in that room, only with the dock at the bottom (the TVs' apps row).
+            if (watchRow != null) {
+                boolean low = MainActivity.this.dockRow && !"center".equals(appsPosition) && !"top".equals(appsPosition);
+                int wide = r - l;
+                // 1.4.1: the room ends at the dock's visual top (band, zoom and glass), not at the grid's padding.
+                grid.post(() -> {
+                    watchRow.fit(low ? dockTop(true) : 0, wide);
+                    watchRow.follow(dockTop(false));
+                });
+            }
             // Cold start or column count > 4: the first focus can run before the grid has its final width or
             // padding, leaving the glass at the XML design size until a key is pressed.
             grid.post(this::refitGlass);
@@ -623,6 +639,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                // 1.4.1: "Da guardare" moves up with the dock and fades before the clock: it never covers an app.
+                if (watchRow != null && dy != 0) watchRow.follow(dockTop(false));
                 if (!glassShown) return;
                 glassTargetY -= dy;
                 glassScrollShift -= dy;
@@ -743,8 +761,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                // Back to the dock tile Up came from, not wherever the focus finder lands.
-                focusTile(lastFocused % COLUMNS);
+                // "Da guardare" when it is there; else back to the dock tile Up came from.
+                if (watchRow != null && watchRow.usable()) watchRow.focusCards();
+                else focusTile(lastFocused % COLUMNS);
                 return true;
             }
             int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
@@ -869,6 +888,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openInputsIfAsked(intent)) return;
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
         grid.scrollToPosition(0);
+        if (watchRow != null) watchRow.home();   // 1.4.2: "Da guardare" from "Per te", first title
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
         if (stopped) {
@@ -986,6 +1006,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         christmasHome.resume();
         if (adventHome == null) adventHome = new AdventHome(this);
         adventHome.resume();
+        if (watchRow != null) watchRow.resume();
         handler.postDelayed(minuteTick, MINUTE_MS);
         if (festive && diya != null) {
             diya.start();
@@ -1782,6 +1803,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     // ---- top shelf -------------------------------------------------------------------------------
 
     private void showHero(int position, float dockTopInRoot) {
+        // 1.4.0: the shelf's room above the dock is "Da guardare"'s while the row is there.
+        if (watchRow != null && watchRow.shown()) {
+            hideHero();
+            return;
+        }
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - (personalHeaderEnabled ? 20 : 40) * density - hero.getHeight();
@@ -2312,7 +2338,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
+            if (position < COLUMNS) {                      // dock row: "Da guardare" above, else the top bar
+                if (watchRow != null && watchRow.usable()) {
+                    watchRow.focusCards();
+                    grid.playSoundEffect(SoundEffectConstants.NAVIGATION_UP);
+                    return true;
+                }
+                return false;
+            }
             target = position - COLUMNS;
         } else {
             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
@@ -2333,6 +2366,61 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         libraryFocusPending = false;
         hideGlass();
         hideHero();
+    }
+
+    /** 1.4.0: how the "Da guardare" row hands the focus back to the dock and the top bar. */
+    private WatchRow.Host watchHost() {
+        return new WatchRow.Host() {
+            @Override public void onWatchDown() {
+                focusTile(Math.max(0, lastFocused % COLUMNS));
+            }
+
+            @Override public void onWatchUp() {
+                firstTopButton().requestFocus();
+            }
+
+            @Override public void onWatchFocused() {
+                hideGlass();
+                hideHero();
+            }
+
+            @Override public void onWatchShown(boolean shown) {
+                if (shown) hideHero();
+            }
+
+            @Override public void onWatchMoved() {
+                grid.post(() -> watchRow.follow(dockTop(false)));
+            }
+        };
+    }
+
+    /**
+     * 1.4.1: the dock's visual top in the grid's box, where "Da guardare" must stop: the tiles' layout top less the
+     * band around them or a focused tile's zoom and glass (WatchSpace.dockReach). {@code rest}: as if the grid were not
+     * scrolled (the row is sized for that); else where it is now, or Integer.MIN_VALUE when the dock is scrolled away.
+     */
+    private int dockTop(boolean rest) {
+        int inner = grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight();
+        int top = Integer.MAX_VALUE;
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View child = grid.getChildAt(i);
+            int pos = grid.getChildAdapterPosition(child);
+            if (pos < 0 || pos >= COLUMNS) continue;
+            View card = child.findViewById(R.id.card);
+            if (card == null || card.getHeight() <= 0) continue;
+            // At rest the dock's item sits under the padding and DockDecoration's 6 dp; the card has its own margin.
+            int itemTop = rest ? grid.getPaddingTop() + Math.round(6 * density) : child.getTop();
+            int cardTop = itemTop + card.getTop();
+            float band = dockEvenPadding
+                    ? Math.max(14 * density, DockDecoration.evenPaddingPx(inner, COLUMNS, card.getWidth(), cardTop))
+                    : 14 * density;
+            top = Math.min(top, cardTop - WatchSpace.dockReach(card.getHeight(), adapter.focusScale(), band, density));
+        }
+        if (top == Integer.MAX_VALUE) {
+            // No dock tile laid out yet: the padding, less a band's worth, until the next layout says better.
+            return rest ? grid.getTop() + grid.getPaddingTop() - Math.round(24 * density) : Integer.MIN_VALUE;
+        }
+        return grid.getTop() + top;
     }
 
     /** The first top-bar button after Inputs that is shown: the network pill, Reorder, then Settings (always there). */

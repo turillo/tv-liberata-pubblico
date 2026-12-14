@@ -217,6 +217,14 @@
         <activity android:name=".AdventActivity" android:exported="false"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:screenOrientation="landscape" />
+        <!-- 1.4.0, Da guardare: a title's page (from Home's row) and its settings section. -->
+        <activity android:name=".WatchDetailActivity" android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape" />
+        <activity android:name=".SyntaxWatchActivity" android:exported="false"
+            android:taskAffinity="com.gathin.tvhome.syntax" android:screenOrientation="landscape" />
+        <activity android:name=".SyntaxWatchTabsActivity" android:exported="false"
+            android:taskAffinity="com.gathin.tvhome.syntax" android:screenOrientation="landscape" />
         <!-- 1.1.5: the owner's simulated date for the Christmas mode (adb only). -->
         <receiver
             android:name=".XmasDate"

@@ -1,5 +1,17 @@
 # Novità di TV Liberata
 
+## 1.5.0 — dicembre 2026
+- Da guardare: nuove schede con i migliori di sempre e dell'anno, premiati, miniserie, gemme nascoste, cinema italiano, anime e altro. Tasto Menu: Tutto, Film o Serie.
+
+## 1.4.2 — dicembre 2026
+- Da guardare: puoi scegliere tutti i servizi, anche senza la loro app, e la riga arriva a 30 titoli.
+
+## 1.4.1 — dicembre 2026
+- Da guardare: la riga non copre più le app.
+
+## 1.4.0 — dicembre 2026
+- Nuova riga Da guardare: film e serie del momento inclusi nei tuoi abbonamenti, con voti e trailer. Si regola in Impostazioni > Da guardare.
+
 ## 1.3.2 — dicembre 2026
 - Google TV: il tasto Home del telecomando apre TV Liberata.
 

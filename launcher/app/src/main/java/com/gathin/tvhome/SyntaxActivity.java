@@ -61,6 +61,8 @@ public final class SyntaxActivity extends Activity {
         sections.add(new int[]{SectionIcon.SCREENSAVER, R.string.syntax_screensaver});
         sections.add(new int[]{SectionIcon.APPS, R.string.apps_title});
         if (Features.NEWS_TICKER) sections.add(new int[]{SectionIcon.NEWS, R.string.syntax_news});
+        // 1.4.0: Da guardare (with the TMDB key built in).
+        if (WatchPrefs.keysPresent()) sections.add(new int[]{SectionIcon.WATCH, R.string.watch_title});
         // 1.1.5: the Natale tile from 15 November to 10 January (the mode's own days are 1 December - 6 January).
         if (Features.CHRISTMAS && Christmas.tileVisible(SyntaxPrefs.get(this).xmasToday())) {
             sections.add(new int[]{SectionIcon.CHRISTMAS, R.string.xmas_title});
@@ -326,6 +328,7 @@ public final class SyntaxActivity extends Activity {
             case SectionIcon.SCREENSAVER: page = SyntaxScreensaverActivity.class; break;
             case SectionIcon.APPS: page = SyntaxAppsActivity.class; break;
             case SectionIcon.NEWS: page = SyntaxNewsActivity.class; break;
+            case SectionIcon.WATCH: page = SyntaxWatchActivity.class; break;
             case SectionIcon.CHRISTMAS: page = SyntaxChristmasActivity.class; break;
             case SectionIcon.THEMES: page = SyntaxThemeActivity.class; break;
             default: page = SyntaxSystemActivity.class;
@@ -428,6 +431,7 @@ public final class SyntaxActivity extends Activity {
         loader.execute(() -> {
             WallpaperLibrary.Counts counts = WallpaperLibrary.counts(this);
             int apps = SyntaxAppsActivity.launchable(this).size();
+            int watchServices = WatchPrefs.services(this, WatchServices.installed(WatchServices.installedPackages(this))).size();
             handler.post(() -> {
                 if (isFinishing()) return;
                 for (int i = 0; i < kinds.size(); i++) {
@@ -436,6 +440,8 @@ public final class SyntaxActivity extends Activity {
                                 : getString(R.string.tile_wallpaper_status, counts.total, interval(minutes)));
                     } else if (kinds.get(i) == SectionIcon.APPS) {
                         statuses.get(i).setText(getString(R.string.tile_apps_status, apps));
+                    } else if (kinds.get(i) == SectionIcon.WATCH) {
+                        statuses.get(i).setText(SyntaxWatchActivity.status(this, watchServices));
                     }
                 }
             });

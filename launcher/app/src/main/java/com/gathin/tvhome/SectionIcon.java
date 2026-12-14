@@ -12,7 +12,7 @@ import android.graphics.drawable.Drawable;
 /** The settings sections' icons, drawn as simple white lines (no images, no emoji). */
 final class SectionIcon extends Drawable {
 
-    static final int WALLPAPER = 0, SCREENSAVER = 1, APPS = 2, NEWS = 3, THEMES = 4, SYSTEM = 5, CHRISTMAS = 6;
+    static final int WALLPAPER = 0, SCREENSAVER = 1, APPS = 2, NEWS = 3, THEMES = 4, SYSTEM = 5, CHRISTMAS = 6, WATCH = 7;
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int kind;
 
@@ -87,6 +87,17 @@ final class SectionIcon extends Drawable {
                     float k = x + s * (i == 1 ? .64f : i == 0 ? .36f : .5f);
                     c.drawCircle(k, ly, s * .075f, fill);
                 }
+                break;
+            }
+            case WATCH: {   // a screen with a play triangle
+                c.drawRoundRect(new RectF(x + s * .14f, y + s * .22f, x + s * .86f, y + s * .72f), s * .07f, s * .07f, line);
+                Path play = new Path();
+                play.moveTo(x + s * .43f, y + s * .36f);
+                play.lineTo(x + s * .62f, y + s * .47f);
+                play.lineTo(x + s * .43f, y + s * .58f);
+                play.close();
+                c.drawPath(play, fill);
+                c.drawLine(x + s * .34f, y + s * .84f, x + s * .66f, y + s * .84f, line);
                 break;
             }
             default: {   // a star

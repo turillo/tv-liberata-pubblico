@@ -2,4 +2,6 @@
 <resources>
     <!-- ScreenMargin: a view's own padding, remembered before the screen margin is added to it. -->
     <item name="screen_margin_base" type="id" />
+    <!-- WatchImages: the picture a view is waiting for (1.4.0, Da guardare). -->
+    <item name="watch_image_key" type="id" />
 </resources>
